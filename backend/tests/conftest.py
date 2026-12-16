@@ -5,6 +5,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.auth.models import Admin  # noqa: F401
+from app.contact.models import ContactMessage  # noqa: F401
 from app.core.database import Base, get_db
 from app.core.rate_limit import limiter
 from app.education.models import Education  # noqa: F401

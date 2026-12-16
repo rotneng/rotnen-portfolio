@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173"]
     rate_limit_default: str = "60/minute"
     auth_rate_limit: str = "5/minute"
+    contact_rate_limit: str = "5/minute"
     db_pool_size: int = 5
     db_max_overflow: int = 10
 
@@ -38,6 +39,18 @@ class Settings(BaseSettings):
     cloudinary_api_key: str | None = None
     cloudinary_api_secret: str | None = None
     cloudinary_upload_folder: str = "portfolio/projects"
+
+    # Email Notifications (SMTP or WazobiaMail API)
+    contact_notification_email: str | None = None
+    mail_from_email: str | None = None
+    wazobia_mail_sending_api_key: str | None = None
+    wazobia_mail_api_url: str = "https://app.wazobiamail.com/api/v1/sending/messages"
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_use_tls: bool = True
+    smtp_use_ssl: bool = False
 
 
 @lru_cache

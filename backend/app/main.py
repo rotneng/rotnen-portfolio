@@ -10,6 +10,8 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from app.auth.router import router as auth_router
+from app.contact.router import admin_router as contact_admin_router
+from app.contact.router import public_router as contact_public_router
 from app.core.config import get_settings
 from app.core.database import engine
 from app.core.exceptions import ServiceError
@@ -78,6 +80,8 @@ def create_app() -> FastAPI:
     api_v1.include_router(experience_admin_router)
     api_v1.include_router(education_public_router)
     api_v1.include_router(education_admin_router)
+    api_v1.include_router(contact_public_router)
+    api_v1.include_router(contact_admin_router)
 
     app.include_router(api_v1)
 
