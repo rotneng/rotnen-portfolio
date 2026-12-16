@@ -1,0 +1,23 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+.vite/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
