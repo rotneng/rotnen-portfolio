@@ -22,6 +22,9 @@ def prepare_async_database_url(database_url: str) -> tuple[str, dict[str, Any]]:
     elif normalized.startswith("postgresql://"):
         normalized = normalized.replace("postgresql://", "postgresql+asyncpg://", 1)
 
+    if not normalized.startswith("postgresql+asyncpg://"):
+        return normalized, {}
+
     parts = urlsplit(normalized)
     query_params = dict(parse_qsl(parts.query, keep_blank_values=True))
 
@@ -52,14 +55,16 @@ class Base(DeclarativeBase):
 settings = get_settings()
 _async_url, _connect_args = prepare_async_database_url(settings.database_url)
 
-engine = create_async_engine(
-    _async_url,
-    echo=settings.debug,
-    pool_pre_ping=True,
-    pool_size=settings.db_pool_size,
-    max_overflow=settings.db_max_overflow,
-    connect_args=_connect_args,
-)
+_engine_kwargs: dict[str, Any] = {
+    "echo": settings.debug,
+    "pool_pre_ping": True,
+}
+if _async_url.startswith("postgresql+asyncpg://"):
+    _engine_kwargs["pool_size"] = settings.db_pool_size
+    _engine_kwargs["max_overflow"] = settings.db_max_overflow
+    _engine_kwargs["connect_args"] = _connect_args
+
+engine = create_async_engine(_async_url, **_engine_kwargs)
 
 SessionLocal = async_sessionmaker(
     bind=engine,

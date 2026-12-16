@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: rotnen-portfolio-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: uv sync --frozen --no-dev
+    startCommand: >-
+      uv run --no-dev uvicorn app.main:app
+      --host 0.0.0.0
+      --port $PORT
+      --proxy-headers
+      --forwarded-allow-ips="*"
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: CORS_ORIGINS
+        value: '["https://rot-nen.vercel.app"]'
+      - key: RATE_LIMIT_DEFAULT
+        value: 60/minute
+      - key: AUTH_RATE_LIMIT
+        value: 5/minute
+      - key: CONTACT_RATE_LIMIT
+        value: 5/minute
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_UPLOAD_FOLDER
+        value: portfolio/projects
+      - key: CONTACT_NOTIFICATION_EMAIL
+        sync: false
+      - key: MAIL_FROM_EMAIL
+        sync: false
+      - key: WAZOBIA_MAIL_SENDING_API_KEY
+        sync: false

@@ -1,8 +1,10 @@
+import json
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
-from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
@@ -18,7 +20,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     debug: bool = False
     database_url: str
-    cors_origins: list[str] = ["http://localhost:5173"]
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     rate_limit_default: str = "60/minute"
     auth_rate_limit: str = "5/minute"
     contact_rate_limit: str = "5/minute"
@@ -51,6 +53,33 @@ class Settings(BaseSettings):
     smtp_password: str | None = None
     smtp_use_tls: bool = True
     smtp_use_ssl: bool = False
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() == "production"
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, value: object) -> list[str]:
+        if isinstance(value, list):
+            return [str(origin).strip().rstrip("/") for origin in value if str(origin).strip()]
+        if isinstance(value, str):
+            raw = value.strip()
+            if not raw:
+                return []
+            if raw.startswith("["):
+                parsed = json.loads(raw)
+                if not isinstance(parsed, list):
+                    raise ValueError("CORS_ORIGINS JSON value must be a list of URLs")
+                return [str(origin).strip().rstrip("/") for origin in parsed if str(origin).strip()]
+            return [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+        raise ValueError("CORS_ORIGINS must be a JSON array or comma-separated string")
+
+    @model_validator(mode="after")
+    def enforce_production_safety(self) -> "Settings":
+        if self.is_production:
+            self.debug = False
+        return self
 
 
 @lru_cache

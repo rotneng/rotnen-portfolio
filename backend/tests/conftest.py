@@ -1,4 +1,20 @@
+import os
 from collections.abc import AsyncGenerator
+
+# Isolate tests from production .env credentials before importing application modules.
+os.environ["APP_ENV"] = "test"
+os.environ["DEBUG"] = "false"
+os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
+os.environ["JWT_SECRET_KEY"] = "test-only-jwt-secret-key-at-least-32-chars-long"
+os.environ["JWT_ALGORITHM"] = "HS256"
+os.environ["JWT_ACCESS_TOKEN_EXPIRE_MINUTES"] = "60"
+os.environ["CLOUDINARY_CLOUD_NAME"] = ""
+os.environ["CLOUDINARY_API_KEY"] = ""
+os.environ["CLOUDINARY_API_SECRET"] = ""
+os.environ["WAZOBIA_MAIL_SENDING_API_KEY"] = ""
+os.environ["SMTP_HOST"] = ""
+os.environ["CONTACT_NOTIFICATION_EMAIL"] = "test-owner@example.com"
+os.environ["MAIL_FROM_EMAIL"] = "noreply@example.com"
 
 import pytest
 from httpx import ASGITransport, AsyncClient

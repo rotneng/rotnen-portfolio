@@ -1,11 +1,9 @@
-import time
-from copy import deepcopy
-from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.cache import TTLCache
 from app.core.exceptions import ServiceError
 from app.experience.models import Experience
 from app.experience.schemas import (
@@ -15,27 +13,11 @@ from app.experience.schemas import (
     ExperienceUpdate,
 )
 
-_PUBLIC_CACHE_TTL_SECONDS = 30.0
-_experience_cache: dict[str, tuple[float, Any]] = {}
+_experience_cache = TTLCache(ttl_seconds=30.0)
 
 
 def invalidate_experience_cache() -> None:
     _experience_cache.clear()
-
-
-def _cache_get(key: str) -> Any | None:
-    entry = _experience_cache.get(key)
-    if entry is None:
-        return None
-    expires_at, value = entry
-    if time.monotonic() >= expires_at:
-        _experience_cache.pop(key, None)
-        return None
-    return deepcopy(value)
-
-
-def _cache_set(key: str, value: Any) -> None:
-    _experience_cache[key] = (time.monotonic() + _PUBLIC_CACHE_TTL_SECONDS, deepcopy(value))
 
 
 async def _load_experience_by_id(db: AsyncSession, experience_id: UUID) -> Experience:
@@ -72,7 +54,7 @@ async def list_experiences(
 ) -> ExperienceListResponse:
     cache_key = "experience:list"
     if use_cache:
-        cached = _cache_get(cache_key)
+        cached = _experience_cache.get(cache_key)
         if cached is not None:
             return cached
 
@@ -86,7 +68,7 @@ async def list_experiences(
         total=len(records),
     )
     if use_cache:
-        _cache_set(cache_key, response)
+        _experience_cache.set(cache_key, response)
     return response
 
 
@@ -98,14 +80,14 @@ async def get_experience_by_id(
 ) -> ExperienceResponse:
     cache_key = f"experience:id:{experience_id}"
     if use_cache:
-        cached = _cache_get(cache_key)
+        cached = _experience_cache.get(cache_key)
         if cached is not None:
             return cached
 
     record = await _load_experience_by_id(db, experience_id)
     response = ExperienceResponse.model_validate(record)
     if use_cache:
-        _cache_set(cache_key, response)
+        _experience_cache.set(cache_key, response)
     return response
 
 

@@ -1,13 +1,11 @@
 import math
-import time
-from copy import deepcopy
-from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.cache import TTLCache
 from app.core.exceptions import ServiceError
 from app.projects.models import Project
 from app.projects.schemas import (
@@ -21,27 +19,11 @@ from app.projects.schemas import (
 )
 from app.skills.models import Skill
 
-_PUBLIC_CACHE_TTL_SECONDS = 30.0
-_public_cache: dict[str, tuple[float, Any]] = {}
+_public_cache = TTLCache(ttl_seconds=30.0)
 
 
 def invalidate_projects_cache() -> None:
     _public_cache.clear()
-
-
-def _cache_get(key: str) -> Any | None:
-    entry = _public_cache.get(key)
-    if entry is None:
-        return None
-    expires_at, value = entry
-    if time.monotonic() >= expires_at:
-        _public_cache.pop(key, None)
-        return None
-    return deepcopy(value)
-
-
-def _cache_set(key: str, value: Any) -> None:
-    _public_cache[key] = (time.monotonic() + _PUBLIC_CACHE_TTL_SECONDS, deepcopy(value))
 
 
 async def _slug_exists(
@@ -195,7 +177,7 @@ async def list_public_projects(
 ) -> ProjectPublicListResponse:
     normalized_search = search.strip().lower() if search and search.strip() else ""
     cache_key = f"public:list:{is_featured}:{skill_id}:{normalized_search}:{page}:{page_size}"
-    cached = _cache_get(cache_key)
+    cached = _public_cache.get(cache_key)
     if cached is not None:
         return cached
 
@@ -234,14 +216,14 @@ async def list_public_projects(
         page_size=page_size,
         total_pages=total_pages,
     )
-    _cache_set(cache_key, response)
+    _public_cache.set(cache_key, response)
     return response
 
 
 async def get_public_project_by_slug(db: AsyncSession, slug: str) -> ProjectPublicResponse:
     normalized = slug.strip().lower()
     cache_key = f"public:slug:{normalized}"
-    cached = _cache_get(cache_key)
+    cached = _public_cache.get(cache_key)
     if cached is not None:
         return cached
 
@@ -255,7 +237,7 @@ async def get_public_project_by_slug(db: AsyncSession, slug: str) -> ProjectPubl
         raise ServiceError(status_code=404, detail="Project not found")
 
     response = ProjectPublicResponse.model_validate(project)
-    _cache_set(cache_key, response)
+    _public_cache.set(cache_key, response)
     return response
 
 

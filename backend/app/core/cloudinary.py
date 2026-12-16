@@ -18,6 +18,18 @@ ALLOWED_IMAGE_CONTENT_TYPES = frozenset(
 MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
 
 
+def _matches_image_signature(data: bytes, content_type: str) -> bool:
+    if content_type == "image/jpeg":
+        return data.startswith(b"\xff\xd8\xff")
+    if content_type == "image/png":
+        return data.startswith(b"\x89PNG\r\n\x1a\n")
+    if content_type == "image/webp":
+        return len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+    if content_type == "image/avif":
+        return len(data) >= 12 and data[4:8] == b"ftyp" and data[8:12] in {b"avif", b"avis"}
+    return False
+
+
 def _build_cloudinary_signature(params: dict[str, str], api_secret: str) -> str:
     serialized = "&".join(f"{key}={params[key]}" for key in sorted(params))
     return hashlib.sha1(f"{serialized}{api_secret}".encode()).hexdigest()
@@ -47,6 +59,11 @@ async def upload_image(file: UploadFile, *, folder: str | None = None) -> str:
         raise ServiceError(status_code=400, detail="Uploaded image file is empty")
     if len(data) > MAX_IMAGE_SIZE_BYTES:
         raise ServiceError(status_code=413, detail="Image file exceeds the 5 MB size limit")
+    if not _matches_image_signature(data, content_type):
+        raise ServiceError(
+            status_code=400,
+            detail="Uploaded file contents do not match the declared image format",
+        )
 
     target_folder = folder or settings.cloudinary_upload_folder
     timestamp = str(int(time.time()))

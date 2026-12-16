@@ -1,11 +1,9 @@
-import time
-from copy import deepcopy
-from typing import Any
 from uuid import UUID
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.cache import TTLCache
 from app.core.exceptions import ServiceError
 from app.projects.models import project_skills
 from app.projects.service import invalidate_projects_cache
@@ -18,27 +16,11 @@ from app.skills.schemas import (
     SkillUpdate,
 )
 
-_PUBLIC_CACHE_TTL_SECONDS = 30.0
-_skills_cache: dict[str, tuple[float, Any]] = {}
+_skills_cache = TTLCache(ttl_seconds=30.0)
 
 
 def invalidate_skills_cache() -> None:
     _skills_cache.clear()
-
-
-def _cache_get(key: str) -> Any | None:
-    entry = _skills_cache.get(key)
-    if entry is None:
-        return None
-    expires_at, value = entry
-    if time.monotonic() >= expires_at:
-        _skills_cache.pop(key, None)
-        return None
-    return deepcopy(value)
-
-
-def _cache_set(key: str, value: Any) -> None:
-    _skills_cache[key] = (time.monotonic() + _PUBLIC_CACHE_TTL_SECONDS, deepcopy(value))
 
 
 async def _skill_exists(
@@ -108,7 +90,7 @@ async def list_skills(
     cache_key = f"skills:list:{normalized_category}"
 
     if use_cache:
-        cached = _cache_get(cache_key)
+        cached = _skills_cache.get(cache_key)
         if cached is not None:
             return cached
 
@@ -121,7 +103,7 @@ async def list_skills(
     response = _build_skill_list_response(skills)
 
     if use_cache:
-        _cache_set(cache_key, response)
+        _skills_cache.set(cache_key, response)
     return response
 
 
@@ -133,14 +115,14 @@ async def get_skill_by_id(
 ) -> SkillResponse:
     cache_key = f"skills:id:{skill_id}"
     if use_cache:
-        cached = _cache_get(cache_key)
+        cached = _skills_cache.get(cache_key)
         if cached is not None:
             return cached
 
     skill = await _load_skill_by_id(db, skill_id)
     response = SkillResponse.model_validate(skill)
     if use_cache:
-        _cache_set(cache_key, response)
+        _skills_cache.set(cache_key, response)
     return response
 
 

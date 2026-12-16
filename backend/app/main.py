@@ -27,6 +27,29 @@ from app.site_settings.router import public_router as site_settings_public_route
 from app.skills.router import admin_router as skills_admin_router
 from app.skills.router import public_router as skills_public_router
 
+OPENAPI_TAGS = [
+    {"name": "health", "description": "Service health and environment status."},
+    {"name": "auth", "description": "Single-owner admin JWT authentication."},
+    {"name": "public projects", "description": "Published portfolio projects for visitors."},
+    {
+        "name": "admin projects",
+        "description": "Authenticated project management and image uploads.",
+    },
+    {"name": "public skills", "description": "Public skills listing grouped by category."},
+    {"name": "admin skills", "description": "Authenticated skill management and ordering."},
+    {"name": "public experience", "description": "Public work experience timeline."},
+    {"name": "admin experience", "description": "Authenticated work experience management."},
+    {"name": "public education", "description": "Public education history."},
+    {"name": "admin education", "description": "Authenticated education management."},
+    {"name": "public contact", "description": "Rate-limited public contact form submissions."},
+    {"name": "admin contact", "description": "Authenticated contact inbox management."},
+    {"name": "public settings", "description": "Public portfolio profile and social links."},
+    {
+        "name": "admin settings",
+        "description": "Authenticated site settings and profile image management.",
+    },
+]
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
@@ -36,9 +59,19 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    is_prod = settings.is_production
 
     app = FastAPI(
         title=settings.app_name,
+        version="1.0.0",
+        description=(
+            "Backend API for a personal developer portfolio built with FastAPI, "
+            "async SQLAlchemy 2.0, PostgreSQL, Alembic, Argon2, and JWT."
+        ),
+        openapi_tags=OPENAPI_TAGS,
+        docs_url=None if is_prod else "/docs",
+        redoc_url=None if is_prod else "/redoc",
+        openapi_url=None if is_prod else "/openapi.json",
         debug=settings.debug,
         lifespan=lifespan,
     )
@@ -54,8 +87,8 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
     )
 
     @app.exception_handler(ServiceError)
@@ -68,7 +101,7 @@ def create_app() -> FastAPI:
 
     api_v1 = APIRouter(prefix="/api/v1")
 
-    @api_v1.get("/health", tags=["health"])
+    @api_v1.get("/health", tags=["health"], summary="Health check")
     @limiter.exempt
     async def health_check() -> dict[str, str]:
         return {"status": "ok", "env": settings.app_env}

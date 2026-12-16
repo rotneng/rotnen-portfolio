@@ -1,10 +1,7 @@
-import time
-from copy import deepcopy
-from typing import Any
-
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.cache import TTLCache
 from app.core.exceptions import ServiceError
 from app.site_settings.models import SiteSettings
 from app.site_settings.schemas import (
@@ -13,27 +10,11 @@ from app.site_settings.schemas import (
     SiteSettingsUpdate,
 )
 
-_PUBLIC_CACHE_TTL_SECONDS = 30.0
-_settings_cache: dict[str, tuple[float, Any]] = {}
+_settings_cache = TTLCache(ttl_seconds=30.0)
 
 
 def invalidate_site_settings_cache() -> None:
     _settings_cache.clear()
-
-
-def _cache_get(key: str) -> Any | None:
-    entry = _settings_cache.get(key)
-    if entry is None:
-        return None
-    expires_at, value = entry
-    if time.monotonic() >= expires_at:
-        _settings_cache.pop(key, None)
-        return None
-    return deepcopy(value)
-
-
-def _cache_set(key: str, value: Any) -> None:
-    _settings_cache[key] = (time.monotonic() + _PUBLIC_CACHE_TTL_SECONDS, deepcopy(value))
 
 
 async def _load_singleton(db: AsyncSession) -> SiteSettings | None:
@@ -65,7 +46,7 @@ async def get_site_settings(
 ) -> SiteSettingsResponse:
     cache_key = "site_settings:public"
     if use_cache:
-        cached = _cache_get(cache_key)
+        cached = _settings_cache.get(cache_key)
         if cached is not None:
             return cached
 
@@ -76,7 +57,7 @@ async def get_site_settings(
         else SiteSettingsResponse.model_validate(record)
     )
     if use_cache:
-        _cache_set(cache_key, response)
+        _settings_cache.set(cache_key, response)
     return response
 
 

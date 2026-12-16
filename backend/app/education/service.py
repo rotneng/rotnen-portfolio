@@ -1,11 +1,9 @@
-import time
-from copy import deepcopy
-from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.cache import TTLCache
 from app.core.exceptions import ServiceError
 from app.education.models import Education
 from app.education.schemas import (
@@ -15,27 +13,11 @@ from app.education.schemas import (
     EducationUpdate,
 )
 
-_PUBLIC_CACHE_TTL_SECONDS = 30.0
-_education_cache: dict[str, tuple[float, Any]] = {}
+_education_cache = TTLCache(ttl_seconds=30.0)
 
 
 def invalidate_education_cache() -> None:
     _education_cache.clear()
-
-
-def _cache_get(key: str) -> Any | None:
-    entry = _education_cache.get(key)
-    if entry is None:
-        return None
-    expires_at, value = entry
-    if time.monotonic() >= expires_at:
-        _education_cache.pop(key, None)
-        return None
-    return deepcopy(value)
-
-
-def _cache_set(key: str, value: Any) -> None:
-    _education_cache[key] = (time.monotonic() + _PUBLIC_CACHE_TTL_SECONDS, deepcopy(value))
 
 
 async def _load_education_by_id(db: AsyncSession, education_id: UUID) -> Education:
@@ -69,7 +51,7 @@ async def list_education(
 ) -> EducationListResponse:
     cache_key = "education:list"
     if use_cache:
-        cached = _cache_get(cache_key)
+        cached = _education_cache.get(cache_key)
         if cached is not None:
             return cached
 
@@ -84,7 +66,7 @@ async def list_education(
         total=len(records),
     )
     if use_cache:
-        _cache_set(cache_key, response)
+        _education_cache.set(cache_key, response)
     return response
 
 
@@ -96,14 +78,14 @@ async def get_education_by_id(
 ) -> EducationResponse:
     cache_key = f"education:id:{education_id}"
     if use_cache:
-        cached = _cache_get(cache_key)
+        cached = _education_cache.get(cache_key)
         if cached is not None:
             return cached
 
     record = await _load_education_by_id(db, education_id)
     response = EducationResponse.model_validate(record)
     if use_cache:
-        _cache_set(cache_key, response)
+        _education_cache.set(cache_key, response)
     return response
 
 
