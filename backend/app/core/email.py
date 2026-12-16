@@ -4,12 +4,21 @@ import logging
 import smtplib
 from datetime import datetime
 from email.message import EmailMessage
+from urllib.parse import quote
 
 import httpx
 
 from app.core.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
+
+
+def _resolve_admin_inbox_url() -> str:
+    settings = get_settings()
+    for origin in getattr(settings, "cors_origins", []):
+        if origin.startswith("https://"):
+            return f"{origin.rstrip('/')}/admin/messages"
+    return "https://rot-nen.vercel.app/admin/messages"
 
 
 def render_contact_notification_html(
@@ -23,25 +32,148 @@ def render_contact_notification_html(
     safe_name = html.escape(sender_name)
     safe_email = html.escape(sender_email)
     safe_subject = html.escape(subject)
-    safe_message = html.escape(message).replace("\n", "<br />")
-    timestamp = html.escape(submitted_at.strftime("%Y-%m-%d %H:%M:%S UTC"))
+    safe_message = html.escape(message).replace("\r\n", "\n").replace("\n", "<br />")
+    timestamp = html.escape(submitted_at.strftime("%b %d, %Y at %H:%M UTC"))
+    reply_href = f"mailto:{quote(sender_email)}?subject={quote(f'Re: {subject}')}"
+    inbox_href = html.escape(_resolve_admin_inbox_url())
+    preheader = html.escape(f"New portfolio message from {sender_name}: {subject}")
 
-    return (
-        "<!DOCTYPE html>"
-        "<html lang='en'>"
-        "<body style='font-family: Arial, sans-serif; color: #1f2937; line-height: 1.6;'>"
-        "<div style='max-width: 600px; margin: 0 auto; padding: 24px; "
-        "border: 1px solid #e5e7eb; border-radius: 8px;'>"
-        "<h2 style='margin-top: 0; color: #111827;'>New Portfolio Contact Message</h2>"
-        f"<p><strong>From:</strong> {safe_name} (&lt;{safe_email}&gt;)</p>"
-        f"<p><strong>Subject:</strong> {safe_subject}</p>"
-        f"<p><strong>Submitted:</strong> {timestamp}</p>"
-        "<hr style='border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;' />"
-        f"<div style='white-space: normal;'>{safe_message}</div>"
-        "</div>"
-        "</body>"
-        "</html>"
-    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="supported-color-schemes" content="dark" />
+  <title>New Portfolio Message</title>
+</head>
+<body style="margin:0;padding:0;background-color:#080808;color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">
+    {preheader}
+  </div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#080808" style="background-color:#080808;padding:36px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:#171717;border:1px solid #292929;border-radius:14px;overflow:hidden;">
+          <!-- Header -->
+          <tr>
+            <td bgcolor="#111111" style="background-color:#111111;padding:24px 28px;border-bottom:1px solid #292929;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="left" valign="middle">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td align="center" valign="middle" width="34" height="34" bgcolor="#171717" style="width:34px;height:34px;background-color:#171717;border:1px solid #292929;border-radius:6px;font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;font-weight:700;color:#FFFFFF;letter-spacing:0.05em;">
+                          MG
+                        </td>
+                        <td style="padding-left:12px;font-size:15px;font-weight:600;color:#FFFFFF;letter-spacing:-0.01em;">
+                          Murotnen Goyit
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" valign="middle">
+                    <span style="display:inline-block;padding:5px 11px;background-color:#171717;border:1px solid #292929;border-radius:9999px;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;color:#A3A3A3;letter-spacing:0.06em;text-transform:uppercase;">
+                      New Message
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Intro & Subject -->
+          <tr>
+            <td style="padding:28px 28px 18px 28px;">
+              <p style="margin:0 0 6px 0;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#A3A3A3;">
+                Portfolio Contact Form
+              </p>
+              <h1 style="margin:0;font-size:22px;line-height:1.3;font-weight:600;color:#FFFFFF;letter-spacing:-0.02em;">
+                {safe_subject}
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Sender Metadata -->
+          <tr>
+            <td style="padding:0 28px 20px 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#111111" style="background-color:#111111;border:1px solid #292929;border-radius:10px;">
+                <tr>
+                  <td style="padding:14px 18px;border-bottom:1px solid #292929;">
+                    <span style="display:block;font-family:'JetBrains Mono',Consolas,monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#737373;margin-bottom:3px;">
+                      From
+                    </span>
+                    <span style="font-size:14px;font-weight:600;color:#FFFFFF;">
+                      {safe_name}
+                    </span>
+                    <span style="font-size:13px;color:#A3A3A3;">
+                      &nbsp;&middot;&nbsp;
+                      <a href="mailto:{safe_email}" style="color:#FFFFFF;text-decoration:underline;">{safe_email}</a>
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 18px;">
+                    <span style="display:block;font-family:'JetBrains Mono',Consolas,monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#737373;margin-bottom:3px;">
+                      Received
+                    </span>
+                    <span style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;color:#A3A3A3;">
+                      {timestamp}
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Message Body -->
+          <tr>
+            <td style="padding:0 28px 24px 28px;">
+              <p style="margin:0 0 8px 0;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#A3A3A3;">
+                Message
+              </p>
+              <div style="background-color:#111111;border:1px solid #292929;border-radius:10px;padding:18px 20px;font-size:15px;line-height:1.7;color:#E5E5E5;word-break:break-word;">
+                {safe_message}
+              </div>
+            </td>
+          </tr>
+
+          <!-- Action Buttons -->
+          <tr>
+            <td style="padding:0 28px 28px 28px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:8px;">
+                    <a href="{reply_href}" style="display:inline-block;padding:11px 20px;font-size:14px;font-weight:600;color:#080808;text-decoration:none;">
+                      Reply to {safe_name}
+                    </a>
+                  </td>
+                  <td style="width:12px;"></td>
+                  <td bgcolor="#111111" style="background-color:#111111;border:1px solid #292929;border-radius:8px;">
+                    <a href="{inbox_href}" style="display:inline-block;padding:10px 18px;font-size:14px;font-weight:500;color:#FFFFFF;text-decoration:none;">
+                      Open Admin Inbox
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td bgcolor="#111111" style="background-color:#111111;padding:18px 28px;border-top:1px solid #292929;">
+              <p style="margin:0;font-size:12px;line-height:1.6;color:#737373;">
+                You can reply directly to this email to respond to <strong style="color:#A3A3A3;">{safe_name}</strong>.
+                This message has also been saved to your portfolio admin inbox.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>"""
 
 
 def render_contact_notification_text(
@@ -52,13 +184,18 @@ def render_contact_notification_text(
     message: str,
     submitted_at: datetime,
 ) -> str:
-    timestamp = submitted_at.strftime("%Y-%m-%d %H:%M:%S UTC")
+    timestamp = submitted_at.strftime("%b %d, %Y at %H:%M UTC")
+    inbox_url = _resolve_admin_inbox_url()
     return (
-        "New Portfolio Contact Message\n"
-        f"From: {sender_name} <{sender_email}>\n"
-        f"Subject: {subject}\n"
-        f"Submitted: {timestamp}\n\n"
-        f"{message}\n"
+        "NEW PORTFOLIO CONTACT MESSAGE\n"
+        "==============================\n"
+        f"Subject:  {subject}\n"
+        f"From:     {sender_name} <{sender_email}>\n"
+        f"Received: {timestamp}\n"
+        "------------------------------\n\n"
+        f"{message}\n\n"
+        "------------------------------\n"
+        f"Reply directly to this email or view in your admin inbox: {inbox_url}\n"
     )
 
 
