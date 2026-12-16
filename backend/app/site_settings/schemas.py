@@ -166,3 +166,8 @@ class SiteSettingsResponse(BaseModel):
 class ProfileImageUploadResponse(BaseModel):
     profile_image: str
     settings: SiteSettingsResponse | None = None
+
+
+class CvUploadResponse(BaseModel):
+    cv_url: str
+    settings: SiteSettingsResponse | None = None

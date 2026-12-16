@@ -5,6 +5,7 @@ from app.core.cache import TTLCache
 from app.core.exceptions import ServiceError
 from app.site_settings.models import SiteSettings
 from app.site_settings.schemas import (
+    CvUploadResponse,
     ProfileImageUploadResponse,
     SiteSettingsResponse,
     SiteSettingsUpdate,
@@ -171,5 +172,23 @@ async def update_profile_image(
     invalidate_site_settings_cache()
     return ProfileImageUploadResponse(
         profile_image=image_url,
+        settings=SiteSettingsResponse.model_validate(record),
+    )
+
+
+async def update_cv_url(
+    db: AsyncSession,
+    cv_url: str,
+) -> CvUploadResponse:
+    record = await _load_singleton(db)
+    if record is None:
+        return CvUploadResponse(cv_url=cv_url, settings=None)
+
+    record.cv_url = cv_url
+    await db.commit()
+    await db.refresh(record)
+    invalidate_site_settings_cache()
+    return CvUploadResponse(
+        cv_url=cv_url,
         settings=SiteSettingsResponse.model_validate(record),
     )

@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Check,
   Image as ImageIcon,
+  Link2,
   Loader2,
   Upload,
   X,
@@ -59,6 +60,7 @@ export function ProjectFormModal({
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [imageMode, setImageMode] = useState<'upload' | 'url'>('upload');
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -330,78 +332,110 @@ export function ProjectFormModal({
             />
           </div>
 
-          {/* Image Upload & Preview */}
+          {/* Image Upload or URL */}
           <div className="pf-field">
-            <label className="pf-label">Featured Image *</label>
+            <div className="pf-field-head-row">
+              <label className="pf-label">Featured Image *</label>
+              <div className="pf-mode-tabs" role="tablist" aria-label="Image input method">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={imageMode === 'upload'}
+                  className={`pf-mode-tab ${imageMode === 'upload' ? 'is-active' : ''}`}
+                  onClick={() => setImageMode('upload')}
+                >
+                  <Upload size={12} />
+                  <span>Upload File</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={imageMode === 'url'}
+                  className={`pf-mode-tab ${imageMode === 'url' ? 'is-active' : ''}`}
+                  onClick={() => setImageMode('url')}
+                >
+                  <Link2 size={12} />
+                  <span>Paste URL</span>
+                </button>
+              </div>
+            </div>
 
             <div className="pf-upload-zone">
-              {featuredImage ? (
+              {featuredImage && (
                 <div className="pf-image-preview-wrap">
                   <img
                     src={featuredImage}
                     alt="Project preview"
                     className="pf-image-preview"
                   />
-                  <div className="pf-image-overlay-actions">
+                  {imageMode === 'upload' && (
+                    <div className="pf-image-overlay-actions">
+                      <button
+                        type="button"
+                        className="btn btn-secondary pf-upload-trigger"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={uploading || saving}
+                      >
+                        <Upload size={14} />
+                        <span>Replace Image</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {imageMode === 'upload' ? (
+                <>
+                  {!featuredImage && (
                     <button
                       type="button"
-                      className="btn btn-secondary pf-upload-trigger"
+                      className="pf-upload-empty"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploading || saving}
                     >
-                      <Upload size={14} />
-                      <span>Replace Image</span>
+                      <ImageIcon size={22} />
+                      <span>Click to upload project image</span>
+                      <small>PNG, JPEG, WebP, or AVIF (max 5 MB)</small>
                     </button>
-                  </div>
-                </div>
+                  )}
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    className="pf-file-hidden"
+                    onChange={handleFileChange}
+                  />
+
+                  {uploading && (
+                    <div className="pf-upload-progress" aria-live="polite">
+                      <div className="pf-progress-bar">
+                        <div
+                          className="pf-progress-fill"
+                          style={{ width: `${uploadProgress}%` }}
+                        />
+                      </div>
+                      <span>Uploading to Cloudinary... {uploadProgress}%</span>
+                    </div>
+                  )}
+
+                  {uploadError && (
+                    <div className="pf-inline-error" role="alert">
+                      <AlertCircle size={14} />
+                      <span>{uploadError}</span>
+                    </div>
+                  )}
+                </>
               ) : (
-                <button
-                  type="button"
-                  className="pf-upload-empty"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploading || saving}
-                >
-                  <ImageIcon size={22} />
-                  <span>Click to upload project image</span>
-                  <small>PNG, JPEG, WebP, or AVIF (max 5 MB)</small>
-                </button>
+                <input
+                  type="url"
+                  className="pf-input pf-mono pf-url-input"
+                  placeholder="https://res.cloudinary.com/..."
+                  value={featuredImage}
+                  onChange={(e) => setFeaturedImage(e.target.value)}
+                  disabled={saving || uploading}
+                />
               )}
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif"
-                className="pf-file-hidden"
-                onChange={handleFileChange}
-              />
-
-              {uploading && (
-                <div className="pf-upload-progress" aria-live="polite">
-                  <div className="pf-progress-bar">
-                    <div
-                      className="pf-progress-fill"
-                      style={{ width: `${uploadProgress}%` }}
-                    />
-                  </div>
-                  <span>Uploading to Cloudinary... {uploadProgress}%</span>
-                </div>
-              )}
-
-              {uploadError && (
-                <div className="pf-inline-error" role="alert">
-                  <AlertCircle size={14} />
-                  <span>{uploadError}</span>
-                </div>
-              )}
-
-              <input
-                type="url"
-                className="pf-input pf-mono pf-url-input"
-                placeholder="Or paste an https:// image URL"
-                value={featuredImage}
-                onChange={(e) => setFeaturedImage(e.target.value)}
-                disabled={saving || uploading}
-              />
             </div>
           </div>
 

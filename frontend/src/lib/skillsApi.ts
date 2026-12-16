@@ -66,3 +66,27 @@ export async function setAdminSkillOrder(
 export async function deleteAdminSkill(skillId: string): Promise<void> {
   await apiClient.delete(`/admin/skills/${skillId}`);
 }
+
+export async function uploadAdminSkillIcon(
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<string> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const response = await apiClient.post<{ url: string }>(
+    '/admin/skills/upload-icon',
+    formData,
+    {
+      headers: {
+        'Content-Type': undefined,
+      },
+      onUploadProgress: (progressEvent) => {
+        if (!onProgress || !progressEvent.total) return;
+        const pct = Math.min(100, Math.round((progressEvent.loaded * 100) / progressEvent.total));
+        onProgress(pct);
+      },
+    },
+  );
+  return response.data.url;
+}

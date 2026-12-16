@@ -163,6 +163,31 @@ async def test_profile_image_upload_updates_singleton(
     assert public_resp.json()["profile_image"] == body["profile_image"]
 
 
+async def test_cv_upload_updates_singleton(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    headers = await _create_admin_headers(db_session)
+
+    async def _fake_cv_upload(_file: object) -> str:
+        return "https://res.cloudinary.com/demo/raw/upload/v1/resume.pdf"
+
+    monkeypatch.setattr(site_settings_router, "upload_cv_document", _fake_cv_upload)
+
+    await client.put("/api/v1/admin/settings", headers=headers, json=_settings_payload())
+
+    resp = await client.post(
+        "/api/v1/admin/settings/cv",
+        headers=headers,
+        files={"file": ("resume.pdf", b"%PDF-1.4 fake pdf", "application/pdf")},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["cv_url"] == "https://res.cloudinary.com/demo/raw/upload/v1/resume.pdf"
+    assert body["settings"]["cv_url"] == body["cv_url"]
+
+
 async def test_settings_validation_and_auth_protection(
     client: AsyncClient,
     db_session: AsyncSession,

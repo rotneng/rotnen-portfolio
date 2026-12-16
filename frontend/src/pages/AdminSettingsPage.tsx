@@ -10,7 +10,9 @@ import {
 import {
   AlertCircle,
   CheckCircle2,
+  FileText,
   Github,
+  Link2,
   Linkedin,
   Loader2,
   Plus,
@@ -25,6 +27,7 @@ import { getApiErrorMessage } from '../lib/api';
 import {
   fetchAdminSettings,
   updateAdminSettings,
+  uploadAdminCv,
   uploadAdminProfileImage,
   type AboutPillarItem,
   type HeroMetricItem,
@@ -39,7 +42,12 @@ const ALLOWED_IMAGE_TYPES = new Set([
   'image/webp',
   'image/avif',
 ]);
+const ALLOWED_CV_TYPES = new Set([
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_CV_BYTES = 10 * 1024 * 1024;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const PILLAR_ICON_OPTIONS: { value: PillarIcon; label: string }[] = [
@@ -165,19 +173,26 @@ function isValidOptionalHttpUrl(value: string): boolean {
 
 export default function AdminSettingsPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cvFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [initialForm, setInitialForm] = useState<SettingsFormState>(EMPTY_FORM);
   const [form, setForm] = useState<SettingsFormState>(EMPTY_FORM);
   const [isConfigured, setIsConfigured] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
 
+  const [profileMode, setProfileMode] = useState<'upload' | 'url'>('upload');
+  const [cvMode, setCvMode] = useState<'upload' | 'url'>('upload');
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [cvUploading, setCvUploading] = useState(false);
+  const [cvUploadProgress, setCvUploadProgress] = useState(0);
 
   const [error, setError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [cvUploadError, setCvUploadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const isDirty = useMemo(() => {
@@ -329,6 +344,48 @@ export default function AdminSettingsPage() {
       setUploadProgress(0);
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleCvUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setCvUploadError(null);
+    setNotice(null);
+
+    if (!ALLOWED_CV_TYPES.has(file.type.toLowerCase())) {
+      setCvUploadError('Unsupported format. Allowed: PDF or DOCX.');
+      return;
+    }
+    if (file.size > MAX_CV_BYTES) {
+      setCvUploadError('CV file exceeds the 10 MB file size limit.');
+      return;
+    }
+
+    setCvUploading(true);
+    setCvUploadProgress(10);
+    try {
+      const result = await uploadAdminCv(file, (pct) => {
+        setCvUploadProgress(Math.max(10, pct));
+      });
+      setCvUploadProgress(100);
+      setForm((prev) => ({ ...prev, cv_url: result.cv_url }));
+      if (result.settings) {
+        const synced = toFormState(result.settings);
+        setInitialForm(synced);
+        setUpdatedAt(result.settings.updated_at);
+        setIsConfigured(true);
+        setNotice('CV uploaded and saved.');
+      } else {
+        setNotice('CV uploaded. Save settings below to initialize your profile.');
+      }
+    } catch (err) {
+      setCvUploadError(getApiErrorMessage(err, 'Failed to upload CV.'));
+      setCvUploadProgress(0);
+    } finally {
+      setCvUploading(false);
     }
   };
 
@@ -580,19 +637,110 @@ export default function AdminSettingsPage() {
           </div>
 
           <div className="ast-field">
-            <label htmlFor="ast-cv-url" className="ast-label">
-              CV / Resume Download URL (optional)
-            </label>
-            <input
-              id="ast-cv-url"
-              type="url"
-              className="ast-input ast-mono"
-              placeholder="https://..."
-              maxLength={500}
-              value={form.cv_url}
-              onChange={(e) => handleField('cv_url', e.target.value)}
-              disabled={saving}
-            />
+            <div className="ast-field-head-row">
+              <label htmlFor="ast-cv-url" className="ast-label">
+                CV / Resume (optional)
+              </label>
+              <div className="ast-mode-tabs" role="tablist" aria-label="CV input method">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={cvMode === 'upload'}
+                  className={`ast-mode-tab ${cvMode === 'upload' ? 'is-active' : ''}`}
+                  onClick={() => setCvMode('upload')}
+                >
+                  <Upload size={11} />
+                  <span>Upload File</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={cvMode === 'url'}
+                  className={`ast-mode-tab ${cvMode === 'url' ? 'is-active' : ''}`}
+                  onClick={() => setCvMode('url')}
+                >
+                  <Link2 size={11} />
+                  <span>Paste URL</span>
+                </button>
+              </div>
+            </div>
+
+            {cvMode === 'upload' ? (
+              <div className="ast-cv-upload-box">
+                <div className="ast-avatar-btn-row">
+                  <button
+                    type="button"
+                    className="btn btn-secondary ast-upload-btn"
+                    onClick={() => cvFileInputRef.current?.click()}
+                    disabled={cvUploading || saving}
+                  >
+                    <Upload size={14} />
+                    <span>{form.cv_url ? 'Replace CV File' : 'Upload CV (PDF / DOCX)'}</span>
+                  </button>
+                  {form.cv_url && (
+                    <>
+                      <a
+                        href={form.cv_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ast-cv-preview-link"
+                      >
+                        <FileText size={13} />
+                        <span>View current CV</span>
+                      </a>
+                      <button
+                        type="button"
+                        className="ast-clear-link"
+                        onClick={() => handleField('cv_url', '')}
+                        disabled={cvUploading || saving}
+                      >
+                        Remove
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                <input
+                  ref={cvFileInputRef}
+                  type="file"
+                  accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx"
+                  className="ast-file-hidden"
+                  onChange={handleCvUpload}
+                />
+
+                <span className="ast-help-text">PDF or DOCX (max 10 MB).</span>
+
+                {cvUploading && (
+                  <div className="ast-upload-progress" aria-live="polite">
+                    <div className="ast-progress-bar">
+                      <div
+                        className="ast-progress-fill"
+                        style={{ width: `${cvUploadProgress}%` }}
+                      />
+                    </div>
+                    <span>Uploading CV... {cvUploadProgress}%</span>
+                  </div>
+                )}
+
+                {cvUploadError && (
+                  <div className="ast-inline-error" role="alert">
+                    <AlertCircle size={14} />
+                    <span>{cvUploadError}</span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <input
+                id="ast-cv-url"
+                type="url"
+                className="ast-input ast-mono"
+                placeholder="https://..."
+                maxLength={500}
+                value={form.cv_url}
+                onChange={(e) => handleField('cv_url', e.target.value)}
+                disabled={saving || cvUploading}
+              />
+            )}
           </div>
         </div>
 
@@ -808,11 +956,36 @@ export default function AdminSettingsPage() {
 
       {/* Profile & Contact */}
       <section className="ast-card">
-        <div className="ast-section-head">
-          <h3 className="ast-section-title">Profile &amp; Contact</h3>
-          <p className="ast-section-sub">
-            Upload your portrait via Cloudinary and configure your public contact details.
-          </p>
+        <div className="ast-section-head ast-section-head-row">
+          <div>
+            <h3 className="ast-section-title">Profile &amp; Contact</h3>
+            <p className="ast-section-sub">
+              Upload your portrait via Cloudinary or paste an image URL, and configure contact
+              details.
+            </p>
+          </div>
+          <div className="ast-mode-tabs" role="tablist" aria-label="Profile image input method">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={profileMode === 'upload'}
+              className={`ast-mode-tab ${profileMode === 'upload' ? 'is-active' : ''}`}
+              onClick={() => setProfileMode('upload')}
+            >
+              <Upload size={11} />
+              <span>Upload File</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={profileMode === 'url'}
+              className={`ast-mode-tab ${profileMode === 'url' ? 'is-active' : ''}`}
+              onClick={() => setProfileMode('url')}
+            >
+              <Link2 size={11} />
+              <span>Paste URL</span>
+            </button>
+          </div>
         </div>
 
         <div className="ast-profile-row">
@@ -829,70 +1002,76 @@ export default function AdminSettingsPage() {
           </div>
 
           <div className="ast-avatar-controls">
-            <div className="ast-avatar-btn-row">
-              <button
-                type="button"
-                className="btn btn-secondary ast-upload-btn"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading || saving}
-              >
-                <Upload size={14} />
-                <span>{form.profile_image ? 'Change Profile Image' : 'Upload Profile Image'}</span>
-              </button>
-              {form.profile_image && (
-                <button
-                  type="button"
-                  className="ast-clear-link"
-                  onClick={() => handleField('profile_image', '')}
-                  disabled={uploading || saving}
-                >
-                  Remove
-                </button>
-              )}
-            </div>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif"
-              className="ast-file-hidden"
-              onChange={handleProfileUpload}
-            />
-
-            <span className="ast-help-text">JPEG, PNG, WebP, or AVIF (max 5 MB).</span>
-
-            {uploading && (
-              <div className="ast-upload-progress" aria-live="polite">
-                <div className="ast-progress-bar">
-                  <div className="ast-progress-fill" style={{ width: `${uploadProgress}%` }} />
+            {profileMode === 'upload' ? (
+              <>
+                <div className="ast-avatar-btn-row">
+                  <button
+                    type="button"
+                    className="btn btn-secondary ast-upload-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading || saving}
+                  >
+                    <Upload size={14} />
+                    <span>
+                      {form.profile_image ? 'Change Profile Image' : 'Upload Profile Image'}
+                    </span>
+                  </button>
+                  {form.profile_image && (
+                    <button
+                      type="button"
+                      className="ast-clear-link"
+                      onClick={() => handleField('profile_image', '')}
+                      disabled={uploading || saving}
+                    >
+                      Remove
+                    </button>
+                  )}
                 </div>
-                <span>Uploading... {uploadProgress}%</span>
-              </div>
-            )}
 
-            {uploadError && (
-              <div className="ast-inline-error" role="alert">
-                <AlertCircle size={14} />
-                <span>{uploadError}</span>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  className="ast-file-hidden"
+                  onChange={handleProfileUpload}
+                />
+
+                <span className="ast-help-text">JPEG, PNG, WebP, or AVIF (max 5 MB).</span>
+
+                {uploading && (
+                  <div className="ast-upload-progress" aria-live="polite">
+                    <div className="ast-progress-bar">
+                      <div className="ast-progress-fill" style={{ width: `${uploadProgress}%` }} />
+                    </div>
+                    <span>Uploading... {uploadProgress}%</span>
+                  </div>
+                )}
+
+                {uploadError && (
+                  <div className="ast-inline-error" role="alert">
+                    <AlertCircle size={14} />
+                    <span>{uploadError}</span>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="ast-field">
+                <label htmlFor="ast-profile-url" className="ast-label">
+                  Profile Image URL (optional)
+                </label>
+                <input
+                  id="ast-profile-url"
+                  type="url"
+                  className="ast-input ast-mono"
+                  placeholder="https://res.cloudinary.com/..."
+                  maxLength={500}
+                  value={form.profile_image}
+                  onChange={(e) => handleField('profile_image', e.target.value)}
+                  disabled={saving || uploading}
+                />
               </div>
             )}
           </div>
-        </div>
-
-        <div className="ast-field">
-          <label htmlFor="ast-profile-url" className="ast-label">
-            Profile Image URL (optional)
-          </label>
-          <input
-            id="ast-profile-url"
-            type="url"
-            className="ast-input ast-mono"
-            placeholder="https://res.cloudinary.com/..."
-            maxLength={500}
-            value={form.profile_image}
-            onChange={(e) => handleField('profile_image', e.target.value)}
-            disabled={saving || uploading}
-          />
         </div>
 
         <div className="ast-grid-2">

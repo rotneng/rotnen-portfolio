@@ -1,10 +1,12 @@
 from uuid import uuid4
 
+import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.models import Admin
 from app.auth.security import create_access_token, hash_password
+from app.skills import router as skills_router
 
 
 async def _create_admin_headers(db_session: AsyncSession) -> dict[str, str]:
@@ -202,3 +204,30 @@ async def test_admin_skill_endpoints_require_authentication(client: AsyncClient)
         )
     ).status_code == 401
     assert (await client.delete(f"/api/v1/admin/skills/{fake_id}")).status_code == 401
+
+
+async def test_upload_skill_icon_endpoint(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    headers = await _create_admin_headers(db_session)
+
+    async def _fake_icon_upload(_file: object) -> str:
+        return "https://res.cloudinary.com/demo/image/upload/v1/python.png"
+
+    monkeypatch.setattr(skills_router, "upload_skill_icon", _fake_icon_upload)
+
+    unauth = await client.post(
+        "/api/v1/admin/skills/upload-icon",
+        files={"file": ("python.png", b"\x89PNG\r\n\x1a\nfake", "image/png")},
+    )
+    assert unauth.status_code == 401
+
+    resp = await client.post(
+        "/api/v1/admin/skills/upload-icon",
+        headers=headers,
+        files={"file": ("python.png", b"\x89PNG\r\n\x1a\nfake", "image/png")},
+    )
+    assert resp.status_code == 201
+    assert resp.json() == {"url": "https://res.cloudinary.com/demo/image/upload/v1/python.png"}

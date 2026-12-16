@@ -2,10 +2,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, UploadFile
 
-from app.core.cloudinary import upload_profile_image
+from app.core.cloudinary import upload_cv_document, upload_profile_image
 from app.core.dependencies import CurrentAdmin, Database
 from app.site_settings import service
 from app.site_settings.schemas import (
+    CvUploadResponse,
     ProfileImageUploadResponse,
     SiteSettingsResponse,
     SiteSettingsUpdate,
@@ -46,3 +47,13 @@ async def upload_and_update_profile_image(
 ) -> ProfileImageUploadResponse:
     url = await upload_profile_image(file)
     return await service.update_profile_image(db, url)
+
+
+@admin_router.post("/cv", response_model=CvUploadResponse)
+async def upload_and_update_cv(
+    db: Database,
+    _admin: CurrentAdmin,
+    file: Annotated[UploadFile, File(...)],
+) -> CvUploadResponse:
+    url = await upload_cv_document(file)
+    return await service.update_cv_url(db, url)

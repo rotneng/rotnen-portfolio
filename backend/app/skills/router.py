@@ -1,12 +1,14 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, File, Query, UploadFile, status
 
+from app.core.cloudinary import upload_skill_icon
 from app.core.dependencies import CurrentAdmin, Database
 from app.skills import service
 from app.skills.schemas import (
     SkillCreate,
+    SkillIconUploadResponse,
     SkillListResponse,
     SkillOrderUpdate,
     SkillResponse,
@@ -44,6 +46,19 @@ async def create_skill(
     _admin: CurrentAdmin,
 ) -> SkillResponse:
     return await service.create_skill(db, payload)
+
+
+@admin_router.post(
+    "/upload-icon",
+    response_model=SkillIconUploadResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upload_icon(
+    _admin: CurrentAdmin,
+    file: Annotated[UploadFile, File(...)],
+) -> SkillIconUploadResponse:
+    url = await upload_skill_icon(file)
+    return SkillIconUploadResponse(url=url)
 
 
 @admin_router.get("", response_model=SkillListResponse)

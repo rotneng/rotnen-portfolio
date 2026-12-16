@@ -64,6 +64,11 @@ export interface ProfileImageUploadResponse {
   settings: SiteSettings | null;
 }
 
+export interface CvUploadResponse {
+  cv_url: string;
+  settings: SiteSettings | null;
+}
+
 export async function fetchPublicSettings(): Promise<SiteSettings> {
   return cachedGet<SiteSettings>('/public/settings');
 }
@@ -100,5 +105,25 @@ export async function uploadAdminProfileImage(
       },
     },
   );
+  return response.data;
+}
+
+export async function uploadAdminCv(
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<CvUploadResponse> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const response = await apiClient.post<CvUploadResponse>('/admin/settings/cv', formData, {
+    headers: {
+      'Content-Type': undefined,
+    },
+    onUploadProgress: (progressEvent) => {
+      if (!onProgress || !progressEvent.total) return;
+      const pct = Math.min(100, Math.round((progressEvent.loaded * 100) / progressEvent.total));
+      onProgress(pct);
+    },
+  });
   return response.data;
 }

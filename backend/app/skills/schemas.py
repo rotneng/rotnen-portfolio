@@ -88,3 +88,7 @@ class SkillListResponse(BaseModel):
     items: list[SkillResponse]
     categories: list[SkillCategoryGroup]
     total: int
+
+
+class SkillIconUploadResponse(BaseModel):
+    url: str
