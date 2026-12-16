@@ -29,6 +29,9 @@ def _empty_settings_response() -> SiteSettingsResponse:
         professional_title="",
         hero_intro=None,
         availability_text=None,
+        hero_metrics=None,
+        hero_technologies=None,
+        about_pillars=None,
         bio="",
         profile_image=None,
         cv_url=None,
@@ -90,6 +93,17 @@ async def upsert_site_settings(
             professional_title=payload.professional_title or "",
             hero_intro=payload.hero_intro,
             availability_text=payload.availability_text,
+            hero_metrics=(
+                [item.model_dump() for item in payload.hero_metrics]
+                if payload.hero_metrics is not None
+                else None
+            ),
+            hero_technologies=payload.hero_technologies,
+            about_pillars=(
+                [item.model_dump() for item in payload.about_pillars]
+                if payload.about_pillars is not None
+                else None
+            ),
             bio=payload.bio or "",
             profile_image=payload.profile_image,
             cv_url=payload.cv_url,
@@ -110,6 +124,7 @@ async def upsert_site_settings(
             "professional_title",
             "hero_intro",
             "availability_text",
+            "hero_technologies",
             "bio",
             "profile_image",
             "cv_url",
@@ -121,6 +136,18 @@ async def upsert_site_settings(
         for field in updatable_fields:
             if field in provided:
                 setattr(record, field, getattr(payload, field))
+        if "hero_metrics" in provided:
+            record.hero_metrics = (
+                [item.model_dump() for item in payload.hero_metrics]
+                if payload.hero_metrics is not None
+                else None
+            )
+        if "about_pillars" in provided:
+            record.about_pillars = (
+                [item.model_dump() for item in payload.about_pillars]
+                if payload.about_pillars is not None
+                else None
+            )
         if "email" in provided and payload.email is not None:
             record.email = str(payload.email)
 

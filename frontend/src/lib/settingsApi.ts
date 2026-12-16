@@ -1,10 +1,34 @@
 import { apiClient, cachedGet } from './api';
 
+export type PillarIcon =
+  | 'server'
+  | 'shield'
+  | 'layers'
+  | 'code'
+  | 'database'
+  | 'terminal'
+  | 'lock'
+  | 'cpu';
+
+export interface HeroMetricItem {
+  value: string;
+  label: string;
+}
+
+export interface AboutPillarItem {
+  icon: PillarIcon;
+  title: string;
+  description: string;
+}
+
 export interface SiteSettings {
   full_name: string;
   professional_title: string;
   hero_intro: string | null;
   availability_text: string | null;
+  hero_metrics: HeroMetricItem[] | null;
+  hero_technologies: string[] | null;
+  about_pillars: AboutPillarItem[] | null;
   bio: string;
   profile_image: string | null;
   cv_url: string | null;
@@ -22,6 +46,9 @@ export interface SiteSettingsUpdatePayload {
   professional_title?: string;
   hero_intro?: string | null;
   availability_text?: string | null;
+  hero_metrics?: HeroMetricItem[] | null;
+  hero_technologies?: string[] | null;
+  about_pillars?: AboutPillarItem[] | null;
   bio?: string;
   profile_image?: string | null;
   cv_url?: string | null;

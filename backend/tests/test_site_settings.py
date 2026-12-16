@@ -28,6 +28,23 @@ def _settings_payload(**overrides: object) -> dict[str, object]:
         "professional_title": "Full-Stack Software Engineer",
         "hero_intro": "Building secure backend APIs and resilient cloud systems.",
         "availability_text": "Available for backend roles",
+        "hero_metrics": [
+            {"value": "6+", "label": "Projects"},
+            {"value": "3+", "label": "Years Exp"},
+        ],
+        "hero_technologies": ["Python", "FastAPI", "PostgreSQL"],
+        "about_pillars": [
+            {
+                "icon": "server",
+                "title": "Backend Engineering",
+                "description": "Designing reliable async Python APIs.",
+            },
+            {
+                "icon": "shield",
+                "title": "Cybersecurity",
+                "description": "Hardening applications and analyzing threats.",
+            },
+        ],
         "bio": "Building fast, reliable backend APIs and modern React web applications.",
         "cv_url": "https://example.com/cv.pdf",
         "email": "rotnen10@gmail.com",

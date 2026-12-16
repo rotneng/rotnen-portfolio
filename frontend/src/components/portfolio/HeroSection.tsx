@@ -1,5 +1,5 @@
 import { ArrowRight, Mail, Terminal } from 'lucide-react';
-import type { SiteSettings } from '../../lib/settingsApi';
+import type { HeroMetricItem, SiteSettings } from '../../lib/settingsApi';
 import type { Skill } from '../../lib/skillsApi';
 import './HeroSection.css';
 
@@ -33,16 +33,27 @@ export function HeroSection({
     settings?.is_configured && settings.professional_title
       ? settings.professional_title
       : 'Backend Developer & Cybersecurity Enthusiast';
-  const availabilityText =
-    settings?.availability_text?.trim() || 'Available for work';
+  const availabilityText = settings?.availability_text?.trim() || 'Available for work';
   const heroIntro =
     settings?.hero_intro?.trim() ||
     'I engineer secure, scalable backend architectures and resilient security tooling with Python, FastAPI, PostgreSQL, and modern cloud infrastructure.';
 
+  const metrics: HeroMetricItem[] =
+    settings?.hero_metrics && settings.hero_metrics.length > 0
+      ? settings.hero_metrics
+      : [
+          { value: projectCount > 0 ? `${projectCount}+` : '4+', label: 'Projects' },
+          { value: experienceCount > 0 ? `${experienceCount}+` : '2+', label: 'Roles & Exp' },
+          { value: skillCount > 0 ? `${skillCount}+` : '10+', label: 'Technologies' },
+          { value: '100%', label: 'Security Focus' },
+        ];
+
   const highlightTech =
-    topSkills.length > 0
-      ? topSkills.slice(0, 5).map((s) => s.name)
-      : ['Python', 'FastAPI', 'PostgreSQL', 'Cybersecurity', 'Cloud'];
+    settings?.hero_technologies && settings.hero_technologies.length > 0
+      ? settings.hero_technologies
+      : topSkills.length > 0
+        ? topSkills.slice(0, 5).map((s) => s.name)
+        : ['Python', 'FastAPI', 'PostgreSQL', 'Cybersecurity', 'Cloud'];
 
   return (
     <section id="home" className="hero-section">
@@ -78,28 +89,12 @@ export function HeroSection({
           </div>
 
           <div className="hero-metrics" aria-label="Portfolio highlights">
-            <div className="hero-metric">
-              <span className="hero-metric-value">
-                {projectCount > 0 ? `${projectCount}+` : '4+'}
-              </span>
-              <span className="hero-metric-label">Projects</span>
-            </div>
-            <div className="hero-metric">
-              <span className="hero-metric-value">
-                {experienceCount > 0 ? `${experienceCount}+` : '2+'}
-              </span>
-              <span className="hero-metric-label">Roles &amp; Exp</span>
-            </div>
-            <div className="hero-metric">
-              <span className="hero-metric-value">
-                {skillCount > 0 ? `${skillCount}+` : '10+'}
-              </span>
-              <span className="hero-metric-label">Technologies</span>
-            </div>
-            <div className="hero-metric">
-              <span className="hero-metric-value">100%</span>
-              <span className="hero-metric-label">Security Focus</span>
-            </div>
+            {metrics.map((metric, idx) => (
+              <div key={`${metric.label}-${idx}`} className="hero-metric">
+                <span className="hero-metric-value">{metric.value}</span>
+                <span className="hero-metric-label">{metric.label}</span>
+              </div>
+            ))}
           </div>
 
           <div className="hero-tech-strip" aria-label="Core technologies">

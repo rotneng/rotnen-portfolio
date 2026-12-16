@@ -1,5 +1,17 @@
-import { Download, Layers, Server, ShieldCheck, User } from 'lucide-react';
-import type { SiteSettings } from '../../lib/settingsApi';
+import {
+  Code2,
+  Cpu,
+  Database,
+  Download,
+  Layers,
+  Lock,
+  Server,
+  ShieldCheck,
+  Terminal,
+  User,
+  type LucideIcon,
+} from 'lucide-react';
+import type { AboutPillarItem, PillarIcon, SiteSettings } from '../../lib/settingsApi';
 import './AboutSection.css';
 
 interface AboutSectionProps {
@@ -10,21 +22,32 @@ interface AboutSectionProps {
   cvUrl: string;
 }
 
-const FOCUS_PILLARS = [
+const PILLAR_ICONS: Record<PillarIcon, LucideIcon> = {
+  server: Server,
+  shield: ShieldCheck,
+  layers: Layers,
+  code: Code2,
+  database: Database,
+  terminal: Terminal,
+  lock: Lock,
+  cpu: Cpu,
+};
+
+const DEFAULT_PILLARS: AboutPillarItem[] = [
   {
-    icon: Server,
+    icon: 'server',
     title: 'Backend Engineering',
     description:
       'Designing clean REST APIs, async Python services, and well-indexed PostgreSQL schemas built for reliability.',
   },
   {
-    icon: ShieldCheck,
+    icon: 'shield',
     title: 'Cybersecurity',
     description:
       'Applying defensive security principles, intrusion detection research, malware analysis, and hardened authentication flows.',
   },
   {
-    icon: Layers,
+    icon: 'layers',
     title: 'Scalable Systems',
     description:
       'Structuring modular, testable full-stack applications with strong observability, caching, and deployment discipline.',
@@ -36,6 +59,10 @@ const FALLBACK_BIO =
 
 export function AboutSection({ settings, loading, error, onRetry, cvUrl }: AboutSectionProps) {
   const bio = settings?.is_configured && settings.bio ? settings.bio : FALLBACK_BIO;
+  const pillars =
+    settings?.about_pillars && settings.about_pillars.length > 0
+      ? settings.about_pillars
+      : DEFAULT_PILLARS;
 
   return (
     <section id="about" className="portfolio-section">
@@ -93,15 +120,18 @@ export function AboutSection({ settings, loading, error, onRetry, cvUrl }: About
           </div>
 
           <div className="about-pillars">
-            {FOCUS_PILLARS.map(({ icon: Icon, title, description }) => (
-              <article key={title} className="about-pillar-card">
-                <div className="about-pillar-icon">
-                  <Icon size={18} strokeWidth={1.75} />
-                </div>
-                <h3 className="about-pillar-title">{title}</h3>
-                <p className="about-pillar-desc">{description}</p>
-              </article>
-            ))}
+            {pillars.map((pillar, idx) => {
+              const Icon = PILLAR_ICONS[pillar.icon] || Server;
+              return (
+                <article key={`${pillar.title}-${idx}`} className="about-pillar-card">
+                  <div className="about-pillar-icon">
+                    <Icon size={18} strokeWidth={1.75} />
+                  </div>
+                  <h3 className="about-pillar-title">{pillar.title}</h3>
+                  <p className="about-pillar-desc">{pillar.description}</p>
+                </article>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -89,6 +89,109 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.ast-section-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ast-add-item-btn {
+  padding: 0.48rem 0.85rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.ast-metrics-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.ast-metric-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 36px;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ast-remove-btn {
+  width: 36px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.ast-remove-btn:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.ast-tech-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.ast-tech-pill {
+  padding: 0.28rem 0.62rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.ast-pillars-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.ast-pillar-editor-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ast-pillar-editor-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.ast-pillar-inputs {
+  flex: 1;
+}
+
+.ast-pillar-remove {
+  background-color: var(--bg-card);
+}
+
+.ast-select {
+  color-scheme: dark;
+}
+
+.ast-textarea-sm {
+  resize: vertical;
+  min-height: 68px;
+  line-height: 1.55;
+}
+
 .ast-section-title {
   margin: 0;
   font-size: 1.04rem;
@@ -291,7 +394,8 @@
 }
 
 @media (max-width: 960px) {
-  .ast-socials-grid {
+  .ast-socials-grid,
+  .ast-metrics-editor {
     grid-template-columns: 1fr;
   }
 }

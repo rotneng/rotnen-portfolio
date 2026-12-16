@@ -13,8 +13,10 @@ import {
   Github,
   Linkedin,
   Loader2,
+  Plus,
   RotateCcw,
   Save,
+  Trash2,
   Twitter,
   Upload,
   User,
@@ -24,6 +26,9 @@ import {
   fetchAdminSettings,
   updateAdminSettings,
   uploadAdminProfileImage,
+  type AboutPillarItem,
+  type HeroMetricItem,
+  type PillarIcon,
   type SiteSettings,
 } from '../lib/settingsApi';
 import './AdminSettingsPage.css';
@@ -37,11 +42,55 @@ const ALLOWED_IMAGE_TYPES = new Set([
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const PILLAR_ICON_OPTIONS: { value: PillarIcon; label: string }[] = [
+  { value: 'server', label: 'Server (Backend)' },
+  { value: 'shield', label: 'Shield (Security)' },
+  { value: 'layers', label: 'Layers (Architecture)' },
+  { value: 'code', label: 'Code' },
+  { value: 'database', label: 'Database' },
+  { value: 'terminal', label: 'Terminal' },
+  { value: 'lock', label: 'Lock' },
+  { value: 'cpu', label: 'CPU / Systems' },
+];
+
+const DEFAULT_METRICS: HeroMetricItem[] = [
+  { value: '4+', label: 'Projects' },
+  { value: '2+', label: 'Roles & Exp' },
+  { value: '10+', label: 'Technologies' },
+  { value: '100%', label: 'Security Focus' },
+];
+
+const DEFAULT_HERO_TECH = 'Python, FastAPI, PostgreSQL, Cybersecurity, Cloud';
+
+const DEFAULT_PILLARS: AboutPillarItem[] = [
+  {
+    icon: 'server',
+    title: 'Backend Engineering',
+    description:
+      'Designing clean REST APIs, async Python services, and well-indexed PostgreSQL schemas built for reliability.',
+  },
+  {
+    icon: 'shield',
+    title: 'Cybersecurity',
+    description:
+      'Applying defensive security principles, intrusion detection research, malware analysis, and hardened authentication flows.',
+  },
+  {
+    icon: 'layers',
+    title: 'Scalable Systems',
+    description:
+      'Structuring modular, testable full-stack applications with strong observability, caching, and deployment discipline.',
+  },
+];
+
 interface SettingsFormState {
   full_name: string;
   professional_title: string;
   hero_intro: string;
   availability_text: string;
+  hero_metrics: HeroMetricItem[];
+  hero_technologies_text: string;
+  about_pillars: AboutPillarItem[];
   bio: string;
   profile_image: string;
   cv_url: string;
@@ -57,6 +106,9 @@ const EMPTY_FORM: SettingsFormState = {
   professional_title: '',
   hero_intro: '',
   availability_text: '',
+  hero_metrics: DEFAULT_METRICS,
+  hero_technologies_text: DEFAULT_HERO_TECH,
+  about_pillars: DEFAULT_PILLARS,
   bio: '',
   profile_image: '',
   cv_url: '',
@@ -73,6 +125,14 @@ function toFormState(data: SiteSettings): SettingsFormState {
     professional_title: data.professional_title || '',
     hero_intro: data.hero_intro || '',
     availability_text: data.availability_text || '',
+    hero_metrics:
+      data.hero_metrics && data.hero_metrics.length > 0 ? data.hero_metrics : DEFAULT_METRICS,
+    hero_technologies_text:
+      data.hero_technologies && data.hero_technologies.length > 0
+        ? data.hero_technologies.join(', ')
+        : DEFAULT_HERO_TECH,
+    about_pillars:
+      data.about_pillars && data.about_pillars.length > 0 ? data.about_pillars : DEFAULT_PILLARS,
     bio: data.bio || '',
     profile_image: data.profile_image || '',
     cv_url: data.cv_url || '',
@@ -82,6 +142,14 @@ function toFormState(data: SiteSettings): SettingsFormState {
     linkedin_url: data.linkedin_url || '',
     twitter_url: data.twitter_url || '',
   };
+}
+
+function parseTechList(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .slice(0, 12);
 }
 
 function isValidOptionalHttpUrl(value: string): boolean {
@@ -113,10 +181,13 @@ export default function AdminSettingsPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const isDirty = useMemo(() => {
-    return (Object.keys(EMPTY_FORM) as (keyof SettingsFormState)[]).some(
-      (key) => form[key] !== initialForm[key],
-    );
+    return JSON.stringify(form) !== JSON.stringify(initialForm);
   }, [form, initialForm]);
+
+  const parsedTechPreview = useMemo(
+    () => parseTechList(form.hero_technologies_text),
+    [form.hero_technologies_text],
+  );
 
   useEffect(() => {
     if (!notice) return;
@@ -154,8 +225,63 @@ export default function AdminSettingsPage() {
     void loadSettings();
   }, [loadSettings]);
 
-  const handleField = (key: keyof SettingsFormState, value: string) => {
+  const handleField = <K extends keyof SettingsFormState>(
+    key: K,
+    value: SettingsFormState[K],
+  ) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const updateMetric = (index: number, field: keyof HeroMetricItem, value: string) => {
+    setForm((prev) => ({
+      ...prev,
+      hero_metrics: prev.hero_metrics.map((item, idx) =>
+        idx === index ? { ...item, [field]: value } : item,
+      ),
+    }));
+  };
+
+  const addMetric = () => {
+    if (form.hero_metrics.length >= 6) return;
+    setForm((prev) => ({
+      ...prev,
+      hero_metrics: [...prev.hero_metrics, { value: '', label: '' }],
+    }));
+  };
+
+  const removeMetric = (index: number) => {
+    setForm((prev) => ({
+      ...prev,
+      hero_metrics: prev.hero_metrics.filter((_, idx) => idx !== index),
+    }));
+  };
+
+  const updatePillar = <K extends keyof AboutPillarItem>(
+    index: number,
+    field: K,
+    value: AboutPillarItem[K],
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      about_pillars: prev.about_pillars.map((item, idx) =>
+        idx === index ? { ...item, [field]: value } : item,
+      ),
+    }));
+  };
+
+  const addPillar = () => {
+    if (form.about_pillars.length >= 6) return;
+    setForm((prev) => ({
+      ...prev,
+      about_pillars: [...prev.about_pillars, { icon: 'code', title: '', description: '' }],
+    }));
+  };
+
+  const removePillar = (index: number) => {
+    setForm((prev) => ({
+      ...prev,
+      about_pillars: prev.about_pillars.filter((_, idx) => idx !== index),
+    }));
   };
 
   const handleDiscard = () => {
@@ -248,6 +374,26 @@ export default function AdminSettingsPage() {
       return;
     }
 
+    const cleanedMetrics = form.hero_metrics
+      .map((m) => ({ value: m.value.trim(), label: m.label.trim() }))
+      .filter((m) => m.value || m.label);
+    if (cleanedMetrics.some((m) => !m.value || !m.label)) {
+      setError('Each Hero metric must have both a value and a label.');
+      return;
+    }
+
+    const cleanedPillars = form.about_pillars
+      .map((p) => ({
+        icon: p.icon,
+        title: p.title.trim(),
+        description: p.description.trim(),
+      }))
+      .filter((p) => p.title || p.description);
+    if (cleanedPillars.some((p) => !p.title || p.description.length < 5)) {
+      setError('Each About focus card requires a title and a description (min 5 characters).');
+      return;
+    }
+
     setSaving(true);
     try {
       const saved = await updateAdminSettings({
@@ -255,6 +401,9 @@ export default function AdminSettingsPage() {
         professional_title: form.professional_title.trim(),
         hero_intro: form.hero_intro.trim() || null,
         availability_text: form.availability_text.trim() || null,
+        hero_metrics: cleanedMetrics.length > 0 ? cleanedMetrics : null,
+        hero_technologies: parsedTechPreview.length > 0 ? parsedTechPreview : null,
+        about_pillars: cleanedPillars.length > 0 ? cleanedPillars : null,
         bio: form.bio.trim(),
         profile_image: form.profile_image.trim() || null,
         cv_url: form.cv_url.trim() || null,
@@ -480,6 +629,180 @@ export default function AdminSettingsPage() {
             required
           />
           <span className="ast-char-count">{form.bio.length} / 5000</span>
+        </div>
+      </section>
+
+      {/* Hero Metrics & Tech Highlights */}
+      <section className="ast-card">
+        <div className="ast-section-head ast-section-head-row">
+          <div>
+            <h3 className="ast-section-title">Hero Metrics &amp; Tech Highlights</h3>
+            <p className="ast-section-sub">
+              Edit the stats strip (e.g. 4+ Projects, 100% Security Focus) and technology pills
+              under your hero buttons.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary ast-add-item-btn"
+            onClick={addMetric}
+            disabled={saving || form.hero_metrics.length >= 6}
+          >
+            <Plus size={14} />
+            <span>Add Metric</span>
+          </button>
+        </div>
+
+        <div className="ast-metrics-editor">
+          {form.hero_metrics.map((metric, idx) => (
+            <div key={idx} className="ast-metric-row">
+              <input
+                type="text"
+                className="ast-input ast-mono"
+                placeholder="4+"
+                maxLength={24}
+                aria-label={`Metric ${idx + 1} value`}
+                value={metric.value}
+                onChange={(e) => updateMetric(idx, 'value', e.target.value)}
+                disabled={saving}
+              />
+              <input
+                type="text"
+                className="ast-input"
+                placeholder="Projects"
+                maxLength={60}
+                aria-label={`Metric ${idx + 1} label`}
+                value={metric.label}
+                onChange={(e) => updateMetric(idx, 'label', e.target.value)}
+                disabled={saving}
+              />
+              <button
+                type="button"
+                className="ast-remove-btn"
+                aria-label={`Remove metric ${idx + 1}`}
+                onClick={() => removeMetric(idx)}
+                disabled={saving}
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="ast-field">
+          <label htmlFor="ast-hero-tech" className="ast-label">
+            Hero Technology Pills (comma-separated, up to 12)
+          </label>
+          <input
+            id="ast-hero-tech"
+            type="text"
+            className="ast-input ast-mono"
+            placeholder="Python, FastAPI, PostgreSQL, Cybersecurity, Cloud"
+            value={form.hero_technologies_text}
+            onChange={(e) => handleField('hero_technologies_text', e.target.value)}
+            disabled={saving}
+          />
+          {parsedTechPreview.length > 0 && (
+            <div className="ast-tech-preview">
+              {parsedTechPreview.map((tech, idx) => (
+                <span key={`${tech}-${idx}`} className="ast-tech-pill">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* About Focus Cards */}
+      <section className="ast-card">
+        <div className="ast-section-head ast-section-head-row">
+          <div>
+            <h3 className="ast-section-title">About Focus Cards</h3>
+            <p className="ast-section-sub">
+              Edit the highlight cards displayed alongside your biography in the About section.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary ast-add-item-btn"
+            onClick={addPillar}
+            disabled={saving || form.about_pillars.length >= 6}
+          >
+            <Plus size={14} />
+            <span>Add Focus Card</span>
+          </button>
+        </div>
+
+        <div className="ast-pillars-editor">
+          {form.about_pillars.map((pillar, idx) => (
+            <div key={idx} className="ast-pillar-editor-card">
+              <div className="ast-pillar-editor-top">
+                <div className="ast-grid-2 ast-pillar-inputs">
+                  <div className="ast-field">
+                    <label htmlFor={`ast-pillar-icon-${idx}`} className="ast-label">
+                      Icon
+                    </label>
+                    <select
+                      id={`ast-pillar-icon-${idx}`}
+                      className="ast-input ast-select"
+                      value={pillar.icon}
+                      onChange={(e) => updatePillar(idx, 'icon', e.target.value as PillarIcon)}
+                      disabled={saving}
+                    >
+                      {PILLAR_ICON_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="ast-field">
+                    <label htmlFor={`ast-pillar-title-${idx}`} className="ast-label">
+                      Card Title
+                    </label>
+                    <input
+                      id={`ast-pillar-title-${idx}`}
+                      type="text"
+                      className="ast-input"
+                      placeholder="e.g. Backend Engineering"
+                      maxLength={100}
+                      value={pillar.title}
+                      onChange={(e) => updatePillar(idx, 'title', e.target.value)}
+                      disabled={saving}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="ast-remove-btn ast-pillar-remove"
+                  aria-label={`Remove focus card ${idx + 1}`}
+                  onClick={() => removePillar(idx)}
+                  disabled={saving}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+
+              <div className="ast-field">
+                <label htmlFor={`ast-pillar-desc-${idx}`} className="ast-label">
+                  Description
+                </label>
+                <textarea
+                  id={`ast-pillar-desc-${idx}`}
+                  className="ast-input ast-textarea-sm"
+                  placeholder="Describe this core engineering pillar..."
+                  maxLength={500}
+                  rows={2}
+                  value={pillar.description}
+                  onChange={(e) => updatePillar(idx, 'description', e.target.value)}
+                  disabled={saving}
+                />
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
