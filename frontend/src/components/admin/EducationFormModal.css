@@ -1,0 +1,167 @@
+.edu-form-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 65;
+}
+
+.edu-form-modal {
+  width: 100%;
+  max-width: 600px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.edu-form-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 1.65rem 1.1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.edu-form-heading {
+  margin: 0;
+  font-size: 1.22rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.edu-form-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.edu-form-close {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.edu-form-close:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+.edu-form-body {
+  padding: 1.4rem 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.edf-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.edf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.edf-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.edf-input {
+  width: 100%;
+  padding: 0.68rem 0.88rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.edf-input::placeholder {
+  color: var(--text-muted);
+}
+
+.edf-input:hover {
+  border-color: var(--border-hover);
+}
+
+.edf-input:focus {
+  outline: none;
+  border-color: #ffffff;
+  background-color: var(--bg-main);
+}
+
+.edf-mono {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color-scheme: dark;
+}
+
+.edf-textarea {
+  resize: vertical;
+  min-height: 98px;
+  line-height: 1.6;
+}
+
+.edf-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.78rem 0.95rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.edu-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.edf-spin {
+  animation: edf-spin-anim 0.85s linear infinite;
+}
+
+@keyframes edf-spin-anim {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .edf-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .edu-form-header,
+  .edu-form-body {
+    padding: 1.2rem;
+  }
+}

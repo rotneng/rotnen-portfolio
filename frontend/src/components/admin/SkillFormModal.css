@@ -1,0 +1,183 @@
+.skill-form-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 65;
+}
+
+.skill-form-modal {
+  width: 100%;
+  max-width: 520px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.skill-form-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 1.6rem 1.1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.skill-form-heading {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.skill-form-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.skill-form-close {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skill-form-close:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+.skill-form-body {
+  padding: 1.4rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.sf-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) 120px;
+  gap: 0.9rem;
+}
+
+.sf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.sf-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.sf-input {
+  width: 100%;
+  padding: 0.68rem 0.88rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.sf-input::placeholder {
+  color: var(--text-muted);
+}
+
+.sf-input:hover {
+  border-color: var(--border-hover);
+}
+
+.sf-input:focus {
+  outline: none;
+  border-color: #ffffff;
+  background-color: var(--bg-main);
+}
+
+.sf-mono {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.sf-icon-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.sf-icon-preview {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 6px;
+}
+
+.sf-icon-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sf-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.76rem 0.92rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.skill-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sf-spin {
+  animation: sf-spin-anim 0.85s linear infinite;
+}
+
+@keyframes sf-spin-anim {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 540px) {
+  .sf-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .skill-form-header,
+  .skill-form-body {
+    padding: 1.2rem;
+  }
+}

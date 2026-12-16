@@ -1,0 +1,23 @@
+.portfolio-shell {
+  min-height: 100vh;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+}
+
+.portfolio-main-wrap {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.portfolio-main {
+  flex: 1;
+}
+
+@media (max-width: 1024px) {
+  .portfolio-main-wrap {
+    margin-left: 0;
+    padding-top: var(--mobile-header-height);
+  }
+}
