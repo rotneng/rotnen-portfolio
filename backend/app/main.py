@@ -22,6 +22,8 @@ from app.experience.router import admin_router as experience_admin_router
 from app.experience.router import public_router as experience_public_router
 from app.projects.router import admin_router as projects_admin_router
 from app.projects.router import public_router as projects_public_router
+from app.site_settings.router import admin_router as site_settings_admin_router
+from app.site_settings.router import public_router as site_settings_public_router
 from app.skills.router import admin_router as skills_admin_router
 from app.skills.router import public_router as skills_public_router
 
@@ -82,6 +84,8 @@ def create_app() -> FastAPI:
     api_v1.include_router(education_admin_router)
     api_v1.include_router(contact_public_router)
     api_v1.include_router(contact_admin_router)
+    api_v1.include_router(site_settings_public_router)
+    api_v1.include_router(site_settings_admin_router)
 
     app.include_router(api_v1)
 

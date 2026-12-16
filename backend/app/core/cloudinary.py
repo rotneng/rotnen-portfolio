@@ -23,7 +23,7 @@ def _build_cloudinary_signature(params: dict[str, str], api_secret: str) -> str:
     return hashlib.sha1(f"{serialized}{api_secret}".encode()).hexdigest()
 
 
-async def upload_project_image(file: UploadFile) -> str:
+async def upload_image(file: UploadFile, *, folder: str | None = None) -> str:
     settings = get_settings()
     if (
         not settings.cloudinary_cloud_name
@@ -48,9 +48,10 @@ async def upload_project_image(file: UploadFile) -> str:
     if len(data) > MAX_IMAGE_SIZE_BYTES:
         raise ServiceError(status_code=413, detail="Image file exceeds the 5 MB size limit")
 
+    target_folder = folder or settings.cloudinary_upload_folder
     timestamp = str(int(time.time()))
     sign_params = {
-        "folder": settings.cloudinary_upload_folder,
+        "folder": target_folder,
         "timestamp": timestamp,
     }
     signature = _build_cloudinary_signature(sign_params, settings.cloudinary_api_secret)
@@ -61,11 +62,11 @@ async def upload_project_image(file: UploadFile) -> str:
     form_data = {
         "api_key": settings.cloudinary_api_key,
         "timestamp": timestamp,
-        "folder": settings.cloudinary_upload_folder,
+        "folder": target_folder,
         "signature": signature,
     }
     files = {
-        "file": (file.filename or "project-image", data, content_type),
+        "file": (file.filename or "image", data, content_type),
     }
 
     try:
@@ -92,3 +93,11 @@ async def upload_project_image(file: UploadFile) -> str:
         )
 
     return secure_url
+
+
+async def upload_project_image(file: UploadFile) -> str:
+    return await upload_image(file)
+
+
+async def upload_profile_image(file: UploadFile) -> str:
+    return await upload_image(file, folder="portfolio/profile")

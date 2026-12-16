@@ -15,6 +15,8 @@ from app.experience.service import invalidate_experience_cache
 from app.main import create_app
 from app.projects.models import Project  # noqa: F401
 from app.projects.service import invalidate_projects_cache
+from app.site_settings.models import SiteSettings  # noqa: F401
+from app.site_settings.service import invalidate_site_settings_cache
 from app.skills.models import Skill  # noqa: F401
 from app.skills.service import invalidate_skills_cache
 
@@ -44,6 +46,7 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
     invalidate_skills_cache()
     invalidate_experience_cache()
     invalidate_education_cache()
+    invalidate_site_settings_cache()
     app = create_app()
 
     async def _override_get_db() -> AsyncGenerator[AsyncSession]:
@@ -60,3 +63,4 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
     invalidate_skills_cache()
     invalidate_experience_cache()
     invalidate_education_cache()
+    invalidate_site_settings_cache()
