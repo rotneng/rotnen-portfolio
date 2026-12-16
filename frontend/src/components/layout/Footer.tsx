@@ -8,7 +8,7 @@ interface FooterProps {
 
 export function Footer({ settings }: FooterProps) {
   const displayName =
-    settings?.is_configured && settings.full_name ? settings.full_name : 'Rotnen Obasi';
+    settings?.is_configured && settings.full_name ? settings.full_name : 'Murotnen Goyit';
   const year = new Date().getFullYear();
 
   const scrollToTop = () => {

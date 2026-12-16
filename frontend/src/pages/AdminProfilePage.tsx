@@ -35,7 +35,7 @@ export default function AdminProfilePage() {
       <section className="apr-card">
         <div className="apr-top">
           <div className="apr-identity">
-            <span className="apr-avatar">RN</span>
+            <span className="apr-avatar">MG</span>
             <div>
               <h3 className="apr-email">{admin?.email || 'Authenticated Admin'}</h3>
               <span className="apr-status-badge">

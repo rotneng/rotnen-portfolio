@@ -3,8 +3,11 @@ import { apiClient, cachedGet } from './api';
 export interface SiteSettings {
   full_name: string;
   professional_title: string;
+  hero_intro: string | null;
+  availability_text: string | null;
   bio: string;
   profile_image: string | null;
+  cv_url: string | null;
   email: string;
   location: string | null;
   github_url: string | null;
@@ -17,8 +20,11 @@ export interface SiteSettings {
 export interface SiteSettingsUpdatePayload {
   full_name?: string;
   professional_title?: string;
+  hero_intro?: string | null;
+  availability_text?: string | null;
   bio?: string;
   profile_image?: string | null;
+  cv_url?: string | null;
   email?: string;
   location?: string | null;
   github_url?: string | null;

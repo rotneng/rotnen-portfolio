@@ -14,7 +14,7 @@ interface HeroSectionProps {
 function splitName(fullName: string): { first: string; rest: string } {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
   if (parts.length <= 1) {
-    return { first: parts[0] || 'Rotnen', rest: '' };
+    return { first: parts[0] || 'Murotnen', rest: '' };
   }
   return { first: parts[0], rest: parts.slice(1).join(' ') };
 }
@@ -27,12 +27,17 @@ export function HeroSection({
   topSkills,
 }: HeroSectionProps) {
   const fullName =
-    settings?.is_configured && settings.full_name ? settings.full_name : 'Rotnen Obasi';
+    settings?.is_configured && settings.full_name ? settings.full_name : 'Murotnen Goyit';
   const { first, rest } = splitName(fullName);
   const title =
     settings?.is_configured && settings.professional_title
       ? settings.professional_title
       : 'Backend Developer & Cybersecurity Enthusiast';
+  const availabilityText =
+    settings?.availability_text?.trim() || 'Available for work';
+  const heroIntro =
+    settings?.hero_intro?.trim() ||
+    'I engineer secure, scalable backend architectures and resilient security tooling with Python, FastAPI, PostgreSQL, and modern cloud infrastructure.';
 
   const highlightTech =
     topSkills.length > 0
@@ -47,7 +52,7 @@ export function HeroSection({
         <div className="hero-content">
           <div className="availability-pill">
             <span className="availability-dot" aria-hidden="true" />
-            <span>Available for work</span>
+            <span>{availabilityText}</span>
           </div>
 
           <p className="hero-greeting">Hello, I&apos;m</p>
@@ -59,10 +64,7 @@ export function HeroSection({
 
           <p className="hero-role">{title}</p>
 
-          <p className="hero-intro">
-            I engineer secure, scalable backend architectures and resilient security tooling with
-            Python, FastAPI, PostgreSQL, and modern cloud infrastructure.
-          </p>
+          <p className="hero-intro">{heroIntro}</p>
 
           <div className="hero-cta-row">
             <a href="#projects" className="btn btn-primary">

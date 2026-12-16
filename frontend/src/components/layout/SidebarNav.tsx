@@ -40,7 +40,7 @@ interface SidebarNavProps {
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'RN';
+  if (parts.length === 0) return 'MG';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
@@ -50,7 +50,7 @@ export function SidebarNav({ settings, cvUrl }: SidebarNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const displayName =
-    settings?.is_configured && settings.full_name ? settings.full_name : 'Rotnen Obasi';
+    settings?.is_configured && settings.full_name ? settings.full_name : 'Murotnen Goyit';
   const initials = getInitials(displayName);
   const currentYear = new Date().getFullYear();
 

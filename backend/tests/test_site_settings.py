@@ -24,9 +24,12 @@ async def _create_admin_headers(db_session: AsyncSession) -> dict[str, str]:
 
 def _settings_payload(**overrides: object) -> dict[str, object]:
     data: dict[str, object] = {
-        "full_name": "Rotnen G",
+        "full_name": "Murotnen Goyit",
         "professional_title": "Full-Stack Software Engineer",
+        "hero_intro": "Building secure backend APIs and resilient cloud systems.",
+        "availability_text": "Available for backend roles",
         "bio": "Building fast, reliable backend APIs and modern React web applications.",
+        "cv_url": "https://example.com/cv.pdf",
         "email": "rotnen10@gmail.com",
         "location": "Lagos, Nigeria",
         "github_url": "https://github.com/rotneng",
@@ -69,20 +72,25 @@ async def test_upsert_settings_enforces_singleton_and_updates_public_cache(
     created = await client.put(
         "/api/v1/admin/settings",
         headers=headers,
-        json=_settings_payload(full_name="<b>Rotnen G</b>"),
+        json=_settings_payload(full_name="<b>Murotnen Goyit</b>"),
     )
     assert created.status_code == 200
-    assert created.json()["full_name"] == "Rotnen G"
+    assert created.json()["full_name"] == "Murotnen Goyit"
     assert created.json()["is_configured"] is True
 
     # Partial update via PATCH updates the same singleton row
     updated = await client.patch(
         "/api/v1/admin/settings",
         headers=headers,
-        json={"professional_title": "Backend & AI Engineer", "twitter_url": None},
+        json={
+            "professional_title": "Backend & AI Engineer",
+            "hero_intro": "Architecting secure FastAPI microservices.",
+            "twitter_url": None,
+        },
     )
     assert updated.status_code == 200
     assert updated.json()["professional_title"] == "Backend & AI Engineer"
+    assert updated.json()["hero_intro"] == "Architecting secure FastAPI microservices."
     assert updated.json()["twitter_url"] is None
 
     # Public endpoint reflects updated settings immediately (cache invalidated)

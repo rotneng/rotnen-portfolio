@@ -40,8 +40,11 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 interface SettingsFormState {
   full_name: string;
   professional_title: string;
+  hero_intro: string;
+  availability_text: string;
   bio: string;
   profile_image: string;
+  cv_url: string;
   email: string;
   location: string;
   github_url: string;
@@ -52,8 +55,11 @@ interface SettingsFormState {
 const EMPTY_FORM: SettingsFormState = {
   full_name: '',
   professional_title: '',
+  hero_intro: '',
+  availability_text: '',
   bio: '',
   profile_image: '',
+  cv_url: '',
   email: '',
   location: '',
   github_url: '',
@@ -65,8 +71,11 @@ function toFormState(data: SiteSettings): SettingsFormState {
   return {
     full_name: data.full_name || '',
     professional_title: data.professional_title || '',
+    hero_intro: data.hero_intro || '',
+    availability_text: data.availability_text || '',
     bio: data.bio || '',
     profile_image: data.profile_image || '',
+    cv_url: data.cv_url || '',
     email: data.email || '',
     location: data.location || '',
     github_url: data.github_url || '',
@@ -222,6 +231,10 @@ export default function AdminSettingsPage() {
       setError('Profile image URL must start with http:// or https://.');
       return;
     }
+    if (!isValidOptionalHttpUrl(form.cv_url)) {
+      setError('CV / Resume URL must start with http:// or https://.');
+      return;
+    }
     if (!isValidOptionalHttpUrl(form.github_url)) {
       setError('GitHub URL must start with http:// or https://.');
       return;
@@ -240,8 +253,11 @@ export default function AdminSettingsPage() {
       const saved = await updateAdminSettings({
         full_name: form.full_name.trim(),
         professional_title: form.professional_title.trim(),
+        hero_intro: form.hero_intro.trim() || null,
+        availability_text: form.availability_text.trim() || null,
         bio: form.bio.trim(),
         profile_image: form.profile_image.trim() || null,
+        cv_url: form.cv_url.trim() || null,
         email: form.email.trim().toLowerCase(),
         location: form.location.trim() || null,
         github_url: form.github_url.trim() || null,
@@ -351,12 +367,13 @@ export default function AdminSettingsPage() {
         </div>
       )}
 
-      {/* General Information */}
+      {/* Hero & About Section */}
       <section className="ast-card">
         <div className="ast-section-head">
-          <h3 className="ast-section-title">General Information</h3>
+          <h3 className="ast-section-title">Hero &amp; About Section</h3>
           <p className="ast-section-sub">
-            Displayed in your hero header, navigation branding, and About section.
+            Customize your hero headline, availability badge, intro paragraph, About biography, and
+            CV download link.
           </p>
         </div>
 
@@ -369,7 +386,7 @@ export default function AdminSettingsPage() {
               id="ast-name"
               type="text"
               className="ast-input"
-              placeholder="Rotnen Obasi"
+              placeholder="Murotnen Goyit"
               maxLength={150}
               value={form.full_name}
               onChange={(e) => handleField('full_name', e.target.value)}
@@ -394,6 +411,57 @@ export default function AdminSettingsPage() {
               required
             />
           </div>
+        </div>
+
+        <div className="ast-grid-2">
+          <div className="ast-field">
+            <label htmlFor="ast-availability" className="ast-label">
+              Hero Availability Badge (optional)
+            </label>
+            <input
+              id="ast-availability"
+              type="text"
+              className="ast-input"
+              placeholder="Available for work"
+              maxLength={120}
+              value={form.availability_text}
+              onChange={(e) => handleField('availability_text', e.target.value)}
+              disabled={saving}
+            />
+          </div>
+
+          <div className="ast-field">
+            <label htmlFor="ast-cv-url" className="ast-label">
+              CV / Resume Download URL (optional)
+            </label>
+            <input
+              id="ast-cv-url"
+              type="url"
+              className="ast-input ast-mono"
+              placeholder="https://..."
+              maxLength={500}
+              value={form.cv_url}
+              onChange={(e) => handleField('cv_url', e.target.value)}
+              disabled={saving}
+            />
+          </div>
+        </div>
+
+        <div className="ast-field">
+          <label htmlFor="ast-hero-intro" className="ast-label">
+            Hero Introduction (optional)
+          </label>
+          <textarea
+            id="ast-hero-intro"
+            className="ast-input ast-textarea"
+            placeholder="Short 1-2 sentence introduction displayed in your Hero section..."
+            maxLength={1000}
+            rows={3}
+            value={form.hero_intro}
+            onChange={(e) => handleField('hero_intro', e.target.value)}
+            disabled={saving}
+          />
+          <span className="ast-char-count">{form.hero_intro.length} / 1000</span>
         </div>
 
         <div className="ast-field">

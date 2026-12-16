@@ -87,7 +87,7 @@ export function AdminLayout() {
         <div className="admin-sidebar-top">
           <div className="admin-sidebar-brand-row">
             <Link to="/admin/dashboard" className="admin-sidebar-brand">
-              <span className="admin-sidebar-monogram">RN</span>
+              <span className="admin-sidebar-monogram">MG</span>
               <span className="admin-sidebar-brand-text">Portfolio Admin</span>
             </Link>
             <button

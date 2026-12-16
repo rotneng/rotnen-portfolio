@@ -27,7 +27,7 @@ interface ResourceState<T> {
   error: string | null;
 }
 
-const CV_DOWNLOAD_URL = '/Rotnen-Obasi-CV.pdf';
+const DEFAULT_CV_DOWNLOAD_URL = '/Murotnen-Goyit-CV.pdf';
 
 export default function HomePage() {
   const [settingsState, setSettingsState] = useState<ResourceState<SiteSettings | null>>({
@@ -150,6 +150,8 @@ export default function HomePage() {
     }
   }, [settingsState.data]);
 
+  const cvUrl = settingsState.data?.cv_url?.trim() || DEFAULT_CV_DOWNLOAD_URL;
+
   return (
     <div className="portfolio-shell">
       <Link
@@ -158,7 +160,7 @@ export default function HomePage() {
         aria-label="Admin login"
         title="Admin login"
       />
-      <SidebarNav settings={settingsState.data} cvUrl={CV_DOWNLOAD_URL} />
+      <SidebarNav settings={settingsState.data} cvUrl={cvUrl} />
 
       <div className="portfolio-main-wrap">
         <main className="portfolio-main">
@@ -175,7 +177,7 @@ export default function HomePage() {
             loading={settingsState.loading}
             error={settingsState.error}
             onRetry={loadSettings}
-            cvUrl={CV_DOWNLOAD_URL}
+            cvUrl={cvUrl}
           />
 
           <ProjectsSection

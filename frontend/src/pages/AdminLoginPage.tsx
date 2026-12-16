@@ -72,7 +72,7 @@ export default function AdminLoginPage() {
         <div className="admin-login-card">
           <div className="admin-login-header">
             <div className="admin-login-brand">
-              <span className="admin-monogram">RN</span>
+              <span className="admin-monogram">MG</span>
               <span className="admin-badge">
                 <Shield size={12} />
                 <span>Admin Portal</span>
