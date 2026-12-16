@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     initial_admin_email: str | None = None
     initial_admin_password: str | None = None
 
+    # Cloudinary Image Uploads
+    cloudinary_cloud_name: str | None = None
+    cloudinary_api_key: str | None = None
+    cloudinary_api_secret: str | None = None
+    cloudinary_upload_folder: str = "portfolio/projects"
+
 
 @lru_cache
 def get_settings() -> Settings:

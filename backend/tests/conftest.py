@@ -8,6 +8,9 @@ from app.auth.models import Admin  # noqa: F401
 from app.core.database import Base, get_db
 from app.core.rate_limit import limiter
 from app.main import create_app
+from app.projects.models import Project  # noqa: F401
+from app.projects.service import invalidate_projects_cache
+from app.skills.models import Skill  # noqa: F401
 
 
 @pytest.fixture
@@ -31,6 +34,7 @@ async def db_session() -> AsyncGenerator[AsyncSession]:
 @pytest.fixture
 async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
     limiter._storage.reset()
+    invalidate_projects_cache()
     app = create_app()
 
     async def _override_get_db() -> AsyncGenerator[AsyncSession]:
@@ -43,3 +47,4 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
         yield async_client
 
     app.dependency_overrides.clear()
+    invalidate_projects_cache()

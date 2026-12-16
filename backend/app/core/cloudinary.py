@@ -1,0 +1,94 @@
+import hashlib
+import time
+
+import httpx
+from fastapi import UploadFile
+
+from app.core.config import get_settings
+from app.core.exceptions import ServiceError
+
+ALLOWED_IMAGE_CONTENT_TYPES = frozenset(
+    {
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/avif",
+    }
+)
+MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+def _build_cloudinary_signature(params: dict[str, str], api_secret: str) -> str:
+    serialized = "&".join(f"{key}={params[key]}" for key in sorted(params))
+    return hashlib.sha1(f"{serialized}{api_secret}".encode()).hexdigest()
+
+
+async def upload_project_image(file: UploadFile) -> str:
+    settings = get_settings()
+    if (
+        not settings.cloudinary_cloud_name
+        or not settings.cloudinary_api_key
+        or not settings.cloudinary_api_secret
+    ):
+        raise ServiceError(
+            status_code=503,
+            detail="Cloudinary image upload is not configured",
+        )
+
+    content_type = (file.content_type or "").lower()
+    if content_type not in ALLOWED_IMAGE_CONTENT_TYPES:
+        raise ServiceError(
+            status_code=400,
+            detail="Unsupported image format. Allowed formats: JPEG, PNG, WebP, AVIF.",
+        )
+
+    data = await file.read()
+    if not data:
+        raise ServiceError(status_code=400, detail="Uploaded image file is empty")
+    if len(data) > MAX_IMAGE_SIZE_BYTES:
+        raise ServiceError(status_code=413, detail="Image file exceeds the 5 MB size limit")
+
+    timestamp = str(int(time.time()))
+    sign_params = {
+        "folder": settings.cloudinary_upload_folder,
+        "timestamp": timestamp,
+    }
+    signature = _build_cloudinary_signature(sign_params, settings.cloudinary_api_secret)
+
+    upload_url = (
+        f"https://api.cloudinary.com/v1_1/{settings.cloudinary_cloud_name}/image/upload"
+    )
+    form_data = {
+        "api_key": settings.cloudinary_api_key,
+        "timestamp": timestamp,
+        "folder": settings.cloudinary_upload_folder,
+        "signature": signature,
+    }
+    files = {
+        "file": (file.filename or "project-image", data, content_type),
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            response = await client.post(upload_url, data=form_data, files=files)
+    except httpx.HTTPError as exc:
+        raise ServiceError(
+            status_code=502,
+            detail="Failed to connect to Cloudinary",
+        ) from exc
+
+    if response.status_code >= 400:
+        raise ServiceError(
+            status_code=502,
+            detail="Cloudinary rejected the image upload",
+        )
+
+    payload = response.json()
+    secure_url = payload.get("secure_url")
+    if not isinstance(secure_url, str) or not secure_url.startswith("https://"):
+        raise ServiceError(
+            status_code=502,
+            detail="Cloudinary did not return a valid image URL",
+        )
+
+    return secure_url

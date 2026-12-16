@@ -12,6 +12,7 @@ __pycache__/
 .ruff_cache/
 dist/
 build/
+wheels/
 
 # Node / Frontend
 node_modules/
@@ -21,3 +22,7 @@ frontend/dist/
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# Skills
+.agents
+

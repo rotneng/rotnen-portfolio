@@ -14,6 +14,8 @@ from app.core.config import get_settings
 from app.core.database import engine
 from app.core.exceptions import ServiceError
 from app.core.rate_limit import limiter
+from app.projects.router import admin_router as projects_admin_router
+from app.projects.router import public_router as projects_public_router
 
 
 @asynccontextmanager
@@ -62,6 +64,8 @@ def create_app() -> FastAPI:
         return {"status": "ok", "env": settings.app_env}
 
     api_v1.include_router(auth_router)
+    api_v1.include_router(projects_public_router)
+    api_v1.include_router(projects_admin_router)
 
     app.include_router(api_v1)
 
