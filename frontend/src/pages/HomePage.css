@@ -2,14 +2,16 @@
   min-height: 100vh;
   background-color: var(--bg-main);
   color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
 }
 
 .admin-portal-dot {
-  position: fixed;
-  top: 1.25rem;
-  right: 1.25rem;
-  width: 9px;
-  height: 9px;
+  position: absolute;
+  top: 0.65rem;
+  right: 0.75rem;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background-color: var(--border-hover);
   border: 1px solid var(--border-subtle);
@@ -28,24 +30,11 @@
 }
 
 .portfolio-main-wrap {
-  margin-left: var(--sidebar-width);
-  min-height: 100vh;
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
 
 .portfolio-main {
   flex: 1;
-}
-
-@media (max-width: 1024px) {
-  .admin-portal-dot {
-    top: calc(var(--mobile-header-height) + 0.85rem);
-    right: 1rem;
-  }
-
-  .portfolio-main-wrap {
-    margin-left: 0;
-    padding-top: var(--mobile-header-height);
-  }
 }

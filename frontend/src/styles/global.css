@@ -207,7 +207,7 @@ img {
 
   .portfolio-section {
     padding: 4rem 0;
-    scroll-margin-top: calc(var(--mobile-header-height) + 1rem);
+    scroll-margin-top: 1.5rem;
   }
 }
 

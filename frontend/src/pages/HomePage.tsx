@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
-import { SidebarNav } from '../components/layout/SidebarNav';
+import { Navbar } from '../components/layout/Navbar';
 import { AboutSection } from '../components/portfolio/AboutSection';
 import { ContactSection } from '../components/portfolio/ContactSection';
 import { EducationSection } from '../components/portfolio/EducationSection';
@@ -154,13 +153,7 @@ export default function HomePage() {
 
   return (
     <div className="portfolio-shell">
-      <Link
-        to="/admin/login"
-        className="admin-portal-dot"
-        aria-label="Admin login"
-        title="Admin login"
-      />
-      <SidebarNav settings={settingsState.data} cvUrl={cvUrl} />
+      <Navbar settings={settingsState.data} cvUrl={cvUrl} />
 
       <div className="portfolio-main-wrap">
         <main className="portfolio-main">
