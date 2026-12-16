@@ -20,7 +20,7 @@ export function Footer({ settings }: FooterProps) {
       <div className="section-inner footer-inner">
         <div className="footer-brand">
           <p className="footer-name">{displayName}</p>
-          <p className="footer-copy">&copy; {year} {displayName}. Built with FastAPI &amp; React.</p>
+          <p className="footer-copy">&copy; {year} {displayName}. All rights reserved.</p>
         </div>
 
         <div className="footer-actions">
