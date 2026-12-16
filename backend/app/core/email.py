@@ -39,34 +39,45 @@ def render_contact_notification_html(
     preheader = html.escape(f"New portfolio message from {sender_name}: {subject}")
 
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background-color:#080808;color-scheme:dark;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
   <meta name="supported-color-schemes" content="dark" />
   <title>New Portfolio Message</title>
+  <style>
+    :root {{ color-scheme: dark; supported-color-schemes: dark; }}
+    html, body {{ background-color: #080808 !important; color: #FFFFFF !important; }}
+    @media (prefers-color-scheme: dark) {{
+      .email-bg {{ background-color: #080808 !important; }}
+      .email-card {{ background-color: #171717 !important; border-color: #292929 !important; }}
+      .email-surface {{ background-color: #111111 !important; border-color: #292929 !important; }}
+      .email-text {{ color: #FFFFFF !important; }}
+      .email-muted {{ color: #A3A3A3 !important; }}
+    }}
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:#080808;color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+<body bgcolor="#080808" class="email-bg" style="margin:0;padding:0;background-color:#080808;color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">
     {preheader}
   </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#080808" style="background-color:#080808;padding:36px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#080808" class="email-bg" style="background-color:#080808;padding:36px 16px;">
     <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:#171717;border:1px solid #292929;border-radius:14px;overflow:hidden;">
+      <td align="center" bgcolor="#080808" style="background-color:#080808;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#171717" class="email-card" style="max-width:600px;background-color:#171717;border:1px solid #292929;border-radius:14px;overflow:hidden;">
           <!-- Header -->
           <tr>
-            <td bgcolor="#111111" style="background-color:#111111;padding:24px 28px;border-bottom:1px solid #292929;">
+            <td bgcolor="#111111" class="email-surface" style="background-color:#111111;padding:24px 28px;border-bottom:1px solid #292929;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td align="left" valign="middle">
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                       <tr>
-                        <td align="center" valign="middle" width="34" height="34" bgcolor="#171717" style="width:34px;height:34px;background-color:#171717;border:1px solid #292929;border-radius:6px;font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;font-weight:700;color:#FFFFFF;letter-spacing:0.05em;">
+                        <td align="center" valign="middle" width="34" height="34" bgcolor="#FFFFFF" style="width:34px;height:34px;background-color:#FFFFFF;border:1px solid #292929;border-radius:7px;font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;font-weight:700;color:#080808;letter-spacing:0.05em;">
                           MG
                         </td>
-                        <td style="padding-left:12px;font-size:15px;font-weight:600;color:#FFFFFF;letter-spacing:-0.01em;">
+                        <td class="email-text" style="padding-left:12px;font-size:15px;font-weight:600;color:#FFFFFF;letter-spacing:-0.01em;">
                           Murotnen Goyit
                         </td>
                       </tr>
@@ -84,11 +95,11 @@ def render_contact_notification_html(
 
           <!-- Intro & Subject -->
           <tr>
-            <td style="padding:28px 28px 18px 28px;">
-              <p style="margin:0 0 6px 0;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#A3A3A3;">
+            <td bgcolor="#171717" class="email-card" style="background-color:#171717;padding:28px 28px 18px 28px;">
+              <p class="email-muted" style="margin:0 0 6px 0;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#A3A3A3;">
                 Portfolio Contact Form
               </p>
-              <h1 style="margin:0;font-size:22px;line-height:1.3;font-weight:600;color:#FFFFFF;letter-spacing:-0.02em;">
+              <h1 class="email-text" style="margin:0;font-size:22px;line-height:1.3;font-weight:600;color:#FFFFFF;letter-spacing:-0.02em;">
                 {safe_subject}
               </h1>
             </td>
@@ -96,28 +107,28 @@ def render_contact_notification_html(
 
           <!-- Sender Metadata -->
           <tr>
-            <td style="padding:0 28px 20px 28px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#111111" style="background-color:#111111;border:1px solid #292929;border-radius:10px;">
+            <td bgcolor="#171717" class="email-card" style="background-color:#171717;padding:0 28px 20px 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#111111" class="email-surface" style="background-color:#111111;border:1px solid #292929;border-radius:10px;">
                 <tr>
-                  <td style="padding:14px 18px;border-bottom:1px solid #292929;">
+                  <td bgcolor="#111111" style="background-color:#111111;padding:14px 18px;border-bottom:1px solid #292929;">
                     <span style="display:block;font-family:'JetBrains Mono',Consolas,monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#737373;margin-bottom:3px;">
                       From
                     </span>
-                    <span style="font-size:14px;font-weight:600;color:#FFFFFF;">
+                    <span class="email-text" style="font-size:14px;font-weight:600;color:#FFFFFF;">
                       {safe_name}
                     </span>
-                    <span style="font-size:13px;color:#A3A3A3;">
+                    <span class="email-muted" style="font-size:13px;color:#A3A3A3;">
                       &nbsp;&middot;&nbsp;
                       <a href="mailto:{safe_email}" style="color:#FFFFFF;text-decoration:underline;">{safe_email}</a>
                     </span>
                   </td>
                 </tr>
                 <tr>
-                  <td style="padding:12px 18px;">
+                  <td bgcolor="#111111" style="background-color:#111111;padding:12px 18px;">
                     <span style="display:block;font-family:'JetBrains Mono',Consolas,monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#737373;margin-bottom:3px;">
                       Received
                     </span>
-                    <span style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;color:#A3A3A3;">
+                    <span class="email-muted" style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;color:#A3A3A3;">
                       {timestamp}
                     </span>
                   </td>
@@ -128,19 +139,23 @@ def render_contact_notification_html(
 
           <!-- Message Body -->
           <tr>
-            <td style="padding:0 28px 24px 28px;">
-              <p style="margin:0 0 8px 0;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#A3A3A3;">
+            <td bgcolor="#171717" class="email-card" style="background-color:#171717;padding:0 28px 24px 28px;">
+              <p class="email-muted" style="margin:0 0 8px 0;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#A3A3A3;">
                 Message
               </p>
-              <div style="background-color:#111111;border:1px solid #292929;border-radius:10px;padding:18px 20px;font-size:15px;line-height:1.7;color:#E5E5E5;word-break:break-word;">
-                {safe_message}
-              </div>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#111111" class="email-surface" style="background-color:#111111;border:1px solid #292929;border-radius:10px;">
+                <tr>
+                  <td bgcolor="#111111" style="background-color:#111111;padding:18px 20px;font-size:15px;line-height:1.7;color:#E5E5E5;word-break:break-word;">
+                    {safe_message}
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
 
           <!-- Action Buttons -->
           <tr>
-            <td style="padding:0 28px 28px 28px;">
+            <td bgcolor="#171717" class="email-card" style="background-color:#171717;padding:0 28px 28px 28px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:8px;">
@@ -161,7 +176,7 @@ def render_contact_notification_html(
 
           <!-- Footer -->
           <tr>
-            <td bgcolor="#111111" style="background-color:#111111;padding:18px 28px;border-top:1px solid #292929;">
+            <td bgcolor="#111111" class="email-surface" style="background-color:#111111;padding:18px 28px;border-top:1px solid #292929;">
               <p style="margin:0;font-size:12px;line-height:1.6;color:#737373;">
                 You can reply directly to this email to respond to <strong style="color:#A3A3A3;">{safe_name}</strong>.
                 This message has also been saved to your portfolio admin inbox.

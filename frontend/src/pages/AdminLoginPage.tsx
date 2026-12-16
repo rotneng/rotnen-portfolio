@@ -11,6 +11,8 @@ import {
   Shield,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { BrandLogo } from '../components/common/BrandLogo';
+import { ThemeToggle } from '../components/common/ThemeToggle';
 import { getApiErrorMessage } from '../lib/api';
 import './AdminLoginPage.css';
 
@@ -64,15 +66,18 @@ export default function AdminLoginPage() {
       <div className="admin-login-grid-bg" aria-hidden="true" />
 
       <div className="admin-login-container">
-        <Link to="/" className="admin-back-link">
-          <ArrowLeft size={15} />
-          <span>Back to Portfolio</span>
-        </Link>
+        <div className="admin-login-top-row">
+          <Link to="/" className="admin-back-link">
+            <ArrowLeft size={15} />
+            <span>Back to Portfolio</span>
+          </Link>
+          <ThemeToggle variant="icon" />
+        </div>
 
         <div className="admin-login-card">
           <div className="admin-login-header">
             <div className="admin-login-brand">
-              <span className="admin-monogram">MG</span>
+              <BrandLogo size={36} />
               <span className="admin-badge">
                 <Shield size={12} />
                 <span>Admin Portal</span>

@@ -81,7 +81,7 @@
 
 .sidebar-link:hover {
   color: var(--text-primary);
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: var(--bg-hover-subtle);
 }
 
 .sidebar-link.is-active {
@@ -145,7 +145,7 @@
     left: 0;
     right: 0;
     height: var(--mobile-header-height);
-    background-color: rgba(17, 17, 17, 0.92);
+    background-color: var(--bg-mobile-topbar);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-subtle);
     padding: 0 1.25rem;
@@ -190,7 +190,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.7);
+    background-color: var(--bg-overlay-soft);
     z-index: 48;
   }
 

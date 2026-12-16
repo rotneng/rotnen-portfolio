@@ -15,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import type { SiteSettings } from '../../lib/settingsApi';
+import { BrandLogo } from '../common/BrandLogo';
+import { ThemeToggle } from '../common/ThemeToggle';
 import './SidebarNav.css';
 
 interface NavItem {
@@ -38,20 +40,12 @@ interface SidebarNavProps {
   cvUrl: string;
 }
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'MG';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
 export function SidebarNav({ settings, cvUrl }: SidebarNavProps) {
   const [activeSection, setActiveSection] = useState<string>('home');
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const displayName =
     settings?.is_configured && settings.full_name ? settings.full_name : 'Murotnen Goyit';
-  const initials = getInitials(displayName);
   const currentYear = new Date().getFullYear();
 
   useEffect(() => {
@@ -97,10 +91,11 @@ export function SidebarNav({ settings, cvUrl }: SidebarNavProps) {
       {/* Mobile top bar */}
       <header className="mobile-topbar">
         <a href="#home" className="brand-mark" onClick={() => handleNavClick('home')}>
-          <span className="brand-monogram">{initials}</span>
+          <BrandLogo size={32} />
           <span className="brand-name">{displayName}</span>
         </a>
         <div className="mobile-topbar-actions">
+          <ThemeToggle variant="icon" />
           <a href={cvUrl} className="mobile-cv-link" download>
             <Download size={15} />
             <span>CV</span>
@@ -133,7 +128,7 @@ export function SidebarNav({ settings, cvUrl }: SidebarNavProps) {
       >
         <div className="sidebar-top">
           <a href="#home" className="brand-mark" onClick={() => handleNavClick('home')}>
-            <span className="brand-monogram">{initials}</span>
+            <BrandLogo size={34} />
             <span className="brand-name">{displayName}</span>
           </a>
 
@@ -154,6 +149,8 @@ export function SidebarNav({ settings, cvUrl }: SidebarNavProps) {
         </div>
 
         <div className="sidebar-bottom">
+          <ThemeToggle variant="segmented" />
+
           <div className="sidebar-socials" aria-label="Social links">
             {settings?.github_url && (
               <a

@@ -87,7 +87,7 @@
   gap: 0.3rem;
   padding: 0.28rem 0.6rem;
   border-radius: var(--radius-pill);
-  background-color: rgba(8, 8, 8, 0.84);
+  background-color: var(--bg-media-badge);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   font-family: var(--font-mono);
@@ -195,7 +195,7 @@
 .project-modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.82);
+  background-color: var(--bg-overlay);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;

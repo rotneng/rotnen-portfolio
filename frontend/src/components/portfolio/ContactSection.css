@@ -157,7 +157,7 @@ a.contact-detail-row:hover {
 
 .form-input:focus {
   outline: none;
-  border-color: #ffffff;
+  border-color: var(--border-focus);
   background-color: var(--bg-main);
 }
 
@@ -184,8 +184,8 @@ a.contact-detail-row:hover {
 
 .form-feedback-error {
   background-color: var(--bg-secondary);
-  border-color: #525252;
-  color: #e5e5e5;
+  border-color: var(--border-strong);
+  color: var(--text-soft);
 }
 
 .contact-form-footer {

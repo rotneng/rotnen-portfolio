@@ -1,7 +1,7 @@
 .edu-form-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.82);
+  background-color: var(--bg-overlay);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -108,14 +108,13 @@
 
 .edf-input:focus {
   outline: none;
-  border-color: #ffffff;
+  border-color: var(--border-focus);
   background-color: var(--bg-main);
 }
 
 .edf-mono {
   font-family: var(--font-mono);
   font-size: 0.82rem;
-  color-scheme: dark;
 }
 
 .edf-textarea {

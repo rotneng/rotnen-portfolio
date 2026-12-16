@@ -1,7 +1,7 @@
 .project-form-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.82);
+  background-color: var(--bg-overlay);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -108,7 +108,7 @@
 
 .pf-input:focus {
   outline: none;
-  border-color: #ffffff;
+  border-color: var(--border-focus);
   background-color: var(--bg-main);
 }
 
@@ -161,8 +161,8 @@
 }
 
 .pf-mode-tab.is-active {
-  background-color: #ffffff;
-  color: #080808;
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .pf-upload-zone {
@@ -190,7 +190,7 @@
 }
 
 .pf-upload-empty:hover {
-  border-color: #ffffff;
+  border-color: var(--border-focus);
   color: var(--text-primary);
 }
 
@@ -224,7 +224,7 @@
 .pf-upload-trigger {
   padding: 0.45rem 0.8rem;
   font-size: 0.78rem;
-  background-color: rgba(8, 8, 8, 0.86);
+  background-color: var(--bg-media-badge);
 }
 
 .pf-upload-progress {
@@ -246,7 +246,7 @@
 
 .pf-progress-fill {
   height: 100%;
-  background-color: #ffffff;
+  background-color: var(--btn-primary-bg);
   transition: width 120ms linear;
 }
 
@@ -255,7 +255,7 @@
   align-items: center;
   gap: 0.45rem;
   font-size: 0.82rem;
-  color: #e5e5e5;
+  color: var(--text-soft);
 }
 
 .pf-url-input {
@@ -300,9 +300,9 @@
 }
 
 .pf-skill-chip.is-selected {
-  background-color: #ffffff;
-  border-color: #ffffff;
-  color: #080808;
+  background-color: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   font-weight: 500;
 }
 
@@ -328,7 +328,7 @@
 .pf-toggle-card input[type='checkbox'] {
   width: 16px;
   height: 16px;
-  accent-color: #ffffff;
+  accent-color: var(--btn-primary-bg);
 }
 
 .pf-toggle-title {

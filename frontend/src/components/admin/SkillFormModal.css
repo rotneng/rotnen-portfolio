@@ -1,7 +1,7 @@
 .skill-form-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.82);
+  background-color: var(--bg-overlay);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -106,7 +106,7 @@
 
 .sf-input:focus {
   outline: none;
-  border-color: #ffffff;
+  border-color: var(--border-focus);
   background-color: var(--bg-main);
 }
 
@@ -153,8 +153,8 @@
 }
 
 .sf-mode-tab.is-active {
-  background-color: #ffffff;
-  color: #080808;
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .sf-upload-row {
@@ -190,7 +190,7 @@
 
 .sf-upload-error {
   font-size: 0.8rem;
-  color: #e5e5e5;
+  color: var(--text-soft);
 }
 
 .sf-icon-preview {

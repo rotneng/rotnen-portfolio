@@ -182,10 +182,6 @@
   background-color: var(--bg-card);
 }
 
-.ast-select {
-  color-scheme: dark;
-}
-
 .ast-textarea-sm {
   resize: vertical;
   min-height: 68px;
@@ -256,7 +252,7 @@
 
 .ast-input:focus {
   outline: none;
-  border-color: #ffffff;
+  border-color: var(--border-focus);
   background-color: var(--bg-main);
 }
 
@@ -316,8 +312,8 @@
 }
 
 .ast-mode-tab.is-active {
-  background-color: #ffffff;
-  color: #080808;
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .ast-cv-upload-box {
@@ -431,7 +427,7 @@
 
 .ast-progress-fill {
   height: 100%;
-  background-color: #ffffff;
+  background-color: var(--btn-primary-bg);
   transition: width 120ms linear;
 }
 
@@ -440,7 +436,7 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.8rem;
-  color: #e5e5e5;
+  color: var(--text-soft);
 }
 
 .ast-spin {

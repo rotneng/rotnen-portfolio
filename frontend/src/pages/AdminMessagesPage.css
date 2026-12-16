@@ -124,7 +124,7 @@
 
 .am-search-input:focus {
   outline: none;
-  border-color: #ffffff;
+  border-color: var(--border-focus);
 }
 
 .am-banner {
@@ -211,8 +211,8 @@
 }
 
 .am-dot.is-unread {
-  background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
+  background-color: var(--accent-dot);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .am-dot.is-read {
@@ -342,7 +342,7 @@
 .am-modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.82);
+  background-color: var(--bg-overlay);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;

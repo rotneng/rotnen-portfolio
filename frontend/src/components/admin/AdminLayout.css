@@ -103,7 +103,7 @@
 
 .admin-sidebar-link:hover {
   color: var(--text-primary);
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: var(--bg-hover-subtle);
 }
 
 .admin-sidebar-link.is-active {
@@ -145,7 +145,7 @@
   position: sticky;
   top: 0;
   height: 64px;
-  background-color: rgba(8, 8, 8, 0.9);
+  background-color: var(--bg-topbar);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
   padding: 0 2rem;
@@ -222,7 +222,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: #ffffff;
+  background-color: var(--accent-dot);
   flex-shrink: 0;
 }
 
@@ -262,7 +262,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.72);
+    background-color: var(--bg-overlay-soft);
     z-index: 45;
   }
 

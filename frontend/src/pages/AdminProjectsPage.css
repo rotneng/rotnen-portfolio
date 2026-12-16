@@ -96,9 +96,9 @@
 }
 
 .ap-featured-filter.is-active {
-  background-color: #ffffff;
-  border-color: #ffffff;
-  color: #080808;
+  background-color: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .ap-search-wrap {
@@ -130,7 +130,7 @@
 
 .ap-search-input:focus {
   outline: none;
-  border-color: #ffffff;
+  border-color: var(--border-focus);
 }
 
 /* Banners */
@@ -251,7 +251,7 @@
 }
 
 .ap-status-badge.is-published .ap-status-dot {
-  background-color: #ffffff;
+  background-color: var(--accent-dot);
 }
 
 .ap-project-desc {
@@ -368,7 +368,7 @@
 
 .ap-icon-btn.is-on {
   border-color: var(--border-strong);
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .ap-icon-btn:disabled {

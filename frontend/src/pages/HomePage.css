@@ -21,10 +21,10 @@
 }
 
 .admin-portal-dot:hover {
-  background-color: #ffffff;
-  border-color: #ffffff;
+  background-color: var(--accent-dot);
+  border-color: var(--accent-dot);
   transform: scale(1.25);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 4px var(--accent-ring);
 }
 
 .portfolio-main-wrap {

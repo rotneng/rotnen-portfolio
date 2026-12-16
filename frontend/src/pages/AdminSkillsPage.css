@@ -98,7 +98,7 @@
 
 .as-search-input:focus {
   outline: none;
-  border-color: #ffffff;
+  border-color: var(--border-focus);
 }
 
 .as-banner {

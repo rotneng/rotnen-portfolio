@@ -15,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { BrandLogo } from '../common/BrandLogo';
+import { ThemeToggle } from '../common/ThemeToggle';
 import './AdminLayout.css';
 
 interface AdminNavItem {
@@ -87,7 +89,7 @@ export function AdminLayout() {
         <div className="admin-sidebar-top">
           <div className="admin-sidebar-brand-row">
             <Link to="/admin/dashboard" className="admin-sidebar-brand">
-              <span className="admin-sidebar-monogram">MG</span>
+              <BrandLogo size={32} />
               <span className="admin-sidebar-brand-text">Portfolio Admin</span>
             </Link>
             <button
@@ -155,6 +157,8 @@ export function AdminLayout() {
           </div>
 
           <div className="admin-topbar-right">
+            <ThemeToggle variant="icon" />
+
             <Link to="/" className="admin-topbar-site-link" target="_blank" rel="noopener noreferrer">
               <ExternalLink size={14} />
               <span>View Site</span>
