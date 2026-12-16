@@ -4,6 +4,29 @@
   color: var(--text-primary);
 }
 
+.admin-portal-dot {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--border-hover);
+  border: 1px solid var(--border-subtle);
+  z-index: 35;
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.admin-portal-dot:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  transform: scale(1.25);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14);
+}
+
 .portfolio-main-wrap {
   margin-left: var(--sidebar-width);
   min-height: 100vh;
@@ -16,6 +39,11 @@
 }
 
 @media (max-width: 1024px) {
+  .admin-portal-dot {
+    top: calc(var(--mobile-header-height) + 0.85rem);
+    right: 1rem;
+  }
+
   .portfolio-main-wrap {
     margin-left: 0;
     padding-top: var(--mobile-header-height);
