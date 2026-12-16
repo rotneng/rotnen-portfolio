@@ -14,6 +14,10 @@ from app.core.config import get_settings
 from app.core.database import engine
 from app.core.exceptions import ServiceError
 from app.core.rate_limit import limiter
+from app.education.router import admin_router as education_admin_router
+from app.education.router import public_router as education_public_router
+from app.experience.router import admin_router as experience_admin_router
+from app.experience.router import public_router as experience_public_router
 from app.projects.router import admin_router as projects_admin_router
 from app.projects.router import public_router as projects_public_router
 from app.skills.router import admin_router as skills_admin_router
@@ -70,6 +74,10 @@ def create_app() -> FastAPI:
     api_v1.include_router(projects_admin_router)
     api_v1.include_router(skills_public_router)
     api_v1.include_router(skills_admin_router)
+    api_v1.include_router(experience_public_router)
+    api_v1.include_router(experience_admin_router)
+    api_v1.include_router(education_public_router)
+    api_v1.include_router(education_admin_router)
 
     app.include_router(api_v1)
 

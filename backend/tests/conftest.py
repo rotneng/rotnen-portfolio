@@ -7,6 +7,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from app.auth.models import Admin  # noqa: F401
 from app.core.database import Base, get_db
 from app.core.rate_limit import limiter
+from app.education.models import Education  # noqa: F401
+from app.education.service import invalidate_education_cache
+from app.experience.models import Experience  # noqa: F401
+from app.experience.service import invalidate_experience_cache
 from app.main import create_app
 from app.projects.models import Project  # noqa: F401
 from app.projects.service import invalidate_projects_cache
@@ -37,6 +41,8 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
     limiter._storage.reset()
     invalidate_projects_cache()
     invalidate_skills_cache()
+    invalidate_experience_cache()
+    invalidate_education_cache()
     app = create_app()
 
     async def _override_get_db() -> AsyncGenerator[AsyncSession]:
@@ -51,3 +57,5 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
     app.dependency_overrides.clear()
     invalidate_projects_cache()
     invalidate_skills_cache()
+    invalidate_experience_cache()
+    invalidate_education_cache()
