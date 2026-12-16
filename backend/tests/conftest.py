@@ -11,6 +11,7 @@ from app.main import create_app
 from app.projects.models import Project  # noqa: F401
 from app.projects.service import invalidate_projects_cache
 from app.skills.models import Skill  # noqa: F401
+from app.skills.service import invalidate_skills_cache
 
 
 @pytest.fixture
@@ -35,6 +36,7 @@ async def db_session() -> AsyncGenerator[AsyncSession]:
 async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
     limiter._storage.reset()
     invalidate_projects_cache()
+    invalidate_skills_cache()
     app = create_app()
 
     async def _override_get_db() -> AsyncGenerator[AsyncSession]:
@@ -48,3 +50,4 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient]:
 
     app.dependency_overrides.clear()
     invalidate_projects_cache()
+    invalidate_skills_cache()
