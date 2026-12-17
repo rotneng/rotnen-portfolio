@@ -18,7 +18,7 @@ body {
   background-color: var(--bg-main);
   color: var(--text-primary);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a {
@@ -107,7 +107,7 @@ img {
 .portfolio-section {
   padding: 5rem 0;
   border-top: 1px solid var(--border-subtle);
-  scroll-margin-top: 2rem;
+  scroll-margin-top: 5.5rem;
 }
 
 .section-inner {
@@ -207,7 +207,7 @@ img {
 
   .portfolio-section {
     padding: 4rem 0;
-    scroll-margin-top: 1.5rem;
+    scroll-margin-top: 5rem;
   }
 }
 

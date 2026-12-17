@@ -1,9 +1,12 @@
 .site-navbar {
-  position: relative;
+  position: sticky;
+  top: 0;
   width: 100%;
-  background-color: var(--bg-main);
+  background-color: var(--bg-topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
-  z-index: 30;
+  z-index: 40;
 }
 
 .site-navbar-inner {
