@@ -32,7 +32,7 @@ export function HeroSection({
   const title =
     settings?.is_configured && settings.professional_title
       ? settings.professional_title
-      : 'Backend Developer & Cybersecurity Enthusiast';
+      : 'Software Engineer & Cybersecurity Enthusiast';
   const availabilityText = settings?.availability_text?.trim() || 'Available for work';
   const heroIntro =
     settings?.hero_intro?.trim() ||

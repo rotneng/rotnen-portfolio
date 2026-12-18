@@ -609,7 +609,7 @@ export default function AdminSettingsPage() {
               id="ast-title"
               type="text"
               className="ast-input"
-              placeholder="Backend Developer & Cybersecurity Enthusiast"
+              placeholder="Software Engineer & Cybersecurity Enthusiast"
               maxLength={200}
               value={form.professional_title}
               onChange={(e) => handleField('professional_title', e.target.value)}
