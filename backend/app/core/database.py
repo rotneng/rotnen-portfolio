@@ -1,3 +1,4 @@
+import os
 import ssl
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime
@@ -6,6 +7,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 
@@ -54,15 +56,22 @@ class Base(DeclarativeBase):
 
 settings = get_settings()
 _async_url, _connect_args = prepare_async_database_url(settings.database_url)
+_is_serverless = os.getenv("VERCEL") == "1"
 
 _engine_kwargs: dict[str, Any] = {
     "echo": settings.debug,
-    "pool_pre_ping": True,
 }
 if _async_url.startswith("postgresql+asyncpg://"):
-    _engine_kwargs["pool_size"] = settings.db_pool_size
-    _engine_kwargs["max_overflow"] = settings.db_max_overflow
     _engine_kwargs["connect_args"] = _connect_args
+    if _is_serverless:
+        # Serverless Fluid Compute + Neon pooler: avoid stale cross-loop pooled connections
+        _engine_kwargs["poolclass"] = NullPool
+    else:
+        _engine_kwargs["pool_pre_ping"] = True
+        _engine_kwargs["pool_size"] = settings.db_pool_size
+        _engine_kwargs["max_overflow"] = settings.db_max_overflow
+else:
+    _engine_kwargs["pool_pre_ping"] = True
 
 engine = create_async_engine(_async_url, **_engine_kwargs)
 
